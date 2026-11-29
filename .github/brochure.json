@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/mindattic/MindAttic.Agency/main/shared/brochure/brochure.schema.json",
+  "name": "Think Tank",
+  "kind": "web",
+  "tagline": "Four frontier AIs. One table. Your question.",
+  "summary": "Think Tank seats Claude, ChatGPT, Gemini and DeepSeek at one roundtable to debate your topic as personas, takes your interjections mid-discussion, and settles disagreements with an LLM-driven vote.",
+  "pitchTitle": "Stop asking one model. Convene a panel.",
+  "pitch": [
+    "Ask a single AI a hard question and you get one confident answer. Ask four and let them argue, and you see where the frontier models agree, where they split, and why. Think Tank turns that into a workspace: type a topic, pick your seats, press Start, and watch the panel work through it round by round.",
+    "Every seat carries a point of view. Give it a markdown personality you write yourself, have an AI generate one, or pull a persona from the MindAttic.Legion library, whose OCEAN, HEXACO, MBTI, Enneagram and DISC profile is rendered into a behavioural brief for the model to play.",
+    "You stay in charge of the room. Pause and type your own message into the shared history, open a second debate in another tab, or call a vote and get a decision, an agreement percentage and a summary that the panel then argues from. Close the browser, restart the server, and every conversation is still there.",
+    "It is a Blazor Server app on .NET 10 that runs on your own machine. Every model call leaves through MindAttic.Legion, so Think Tank never holds a provider endpoint or SDK, and keys come from MindAttic.Vault rather than from anything in the repo."
+  ],
+  "audience": [
+    { "title": "Decision makers weighing a hard call", "text": "Put a real question in front of four models with different stances and read the arguments for and against before you commit." },
+    { "title": "People who already use several AIs", "text": "Stop copy-pasting the same prompt into four tabs. One topic reaches every seat, and each one sees what the others said." },
+    { "title": "Prompt and persona tinkerers", "text": "Write personalities, attach psychometric profiles and see how the same model behaves when it argues from a different character." },
+    { "title": "Anyone researching model behaviour", "text": "Watch how Claude, ChatGPT, Gemini and DeepSeek respond to each other, concede, dig in or converge over successive rounds." }
+  ],
+  "features": [
+    { "title": "A true roundtable", "text": "Each round calls every participant once with its personality, the shared history, the topic and your response-length preset, up to the round limit you set. Start needs at least two seats." },
+    { "title": "Personas with real depth", "text": "Edit a seat's markdown personality, generate one with AI, or add a Legion library persona whose psychometric profile becomes a behavioural brief in the system prompt." },
+    { "title": "Votes that move the debate", "text": "Call a Consensus, Free-form or Direction vote. The result lands in the shared history as a `[VOTE]` turn with a decision and agreement percentage, so later rounds argue from it." },
+    { "title": "Models can call a vote themselves", "text": "Any seat can emit `[REQUEST_VOTE: question]` to trigger a vote on the spot; the marker is stripped from the reply you read." },
+    { "title": "Interject at any moment", "text": "Pause, type into the chat bar, and the round loop resumes with your message in front of every seat. Steer without starting over." },
+    { "title": "Parallel debates in tabs", "text": "Run several conversations side by side, rename or close them from a right-click menu, and pick each one up again after a restart. An interrupted debate resumes from its last incomplete round." },
+    { "title": "Nothing is lost", "text": "Every conversation is an append-only event log plus a perspective file per participant, enough to rebuild the whole debate after the server restarts. Export any transcript to Markdown." },
+    { "title": "Guard rails on spend", "text": "Server-side spend limits cap seats, rounds, tokens per reply, concurrent runs and a daily call budget, and every model call is charged to the signed-in account. Input limits are enforced on the server, not just in the browser." },
+    { "title": "Make it yours", "text": "Eighteen colour themes, from dark and light to Dracula and Solarized, plus sliders for control height, gutter and border radius. A collapsible status log shows each seat's perspective, the context sent and redacted diagnostics." }
+  ],
+  "stepsTitle": "From a question to a decision",
+  "steps": [
+    { "title": "Pose the topic", "text": "Type a question, or press Random topic and let a model of your choice suggest one." },
+    { "title": "Seat the panel", "text": "Pick at least two participants from the pill grid: the four default providers or personas you have built." },
+    { "title": "Let them debate", "text": "Rounds run live with typing indicators. Pause and interject whenever you want to steer." },
+    { "title": "Call the vote", "text": "Ask for consensus, a free-form conclusion or a choice between your own options, and read the decision and the summary." }
+  ],
+  "quickstart": {
+    "title": "Run it locally",
+    "text": "You need the .NET 10 SDK, local SQL Server (LocalDB works for Development) and at least one API key for Claude, OpenAI, Gemini or DeepSeek, set in ThinkTank's MindAttic.Vault settings.",
+    "lang": "powershell",
+    "code": "git clone https://github.com/mindattic/ThinkTank.git\ncd ThinkTank\ndotnet restore\ndotnet run --project ThinkTank.Blazor\n# then open https://localhost:7100/thinktank"
+  },
+  "stack": ["C#", ".NET 10", "Blazor Server", "SignalR", "EF Core", "SQL Server", "NUnit + bUnit", "Cypress"],
+  "ecosystem": {
+    "text": [
+      "Think Tank is the family's roundtable. MindAttic.Legion owns the provider catalog, HTTP transport, retries, voting and the persona library; Think Tank assembles the prompts, the history and the room. MindAttic.Vault resolves the API keys and holds the app's settings, and MindAttic.Authentication provides sign-in.",
+      "Keys resolved from the Vault live only in memory and are never written back to disk, and a security test scans every tracked file in the repo for anything that looks like a real provider key."
+    ],
+    "related": [
+      { "name": "MindAttic.Legion", "text": "LLM dispatch, voting and personas" },
+      { "name": "MindAttic.Vault", "text": "Keys and settings for every app" },
+      { "name": "MindAttic.Authentication", "text": "Sign-in and accounts" },
+      { "name": "Gadfly", "text": "Another Legion-powered tool that cross-examines its user" }
+    ]
+  },
+  "status": {
+    "stage": "Active development",
+    "headline": "A working local tool, heading for its 1.0",
+    "text": "Debates, personas, voting, tabs, persistence, sign-in and spend limits are all in the code. The remaining work makes it a clean local-first app: the cloud-hosting leftovers removed, both builds installed and run from the shared run menu, the Legion upgrade, logging to MindAttic.Log and tests on the core model-call path.",
+    "milestone": "ThinkTank local 1.0: the owner signs in locally, runs a four-seat debate, interjects and calls a vote end to end."
+  },
+  "callToAction": "Convene your first panel"
+}
