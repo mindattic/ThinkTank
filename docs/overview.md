@@ -225,6 +225,10 @@ A legacy `chat.json` array file is migrated to `chat.jsonl` on first read or app
 
 ## Testing
 
+The pre-commit hook (`.githooks/pre-commit`) builds `ThinkTank.slnx` and blocks a commit that doesn't compile. A commit
+that only touches `docs/`, Markdown files or `.githooks/` skips the build, which takes over 15 minutes (TT-T165). Tests
+never run on commit; they run when the owner asks for them.
+
 `ThinkTank.UnitTests` uses NUnit 4.4.0 and bUnit 1.31.3 on net10.0, with `Microsoft.Extensions.Caching.Memory` pinned to 10.0.5 to override a vulnerable preview dependency (NU1903, GHSA-qj66-m88j-hmgj), and `AngleSharp` pinned to 1.8.3 to override bUnit's vulnerable 1.1.2 (GHSA-pgww-w46g-26qg).
 
 ```powershell

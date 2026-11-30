@@ -3,6 +3,13 @@
 # Workspace rule: verification is build-only; tests run only when the owner asks (/test).
 # If the build fails, the commit is blocked.
 
+# A commit that only touches documentation can't break the build, so it skips the 15-minute solution build.
+code_changes=$(git diff --cached --name-only --diff-filter=ACMRD | grep -v -E '^docs/|^\.githooks/|\.md$' || true)
+if [ -z "$code_changes" ]; then
+    echo "Docs-only commit: skipping the solution build."
+    exit 0
+fi
+
 echo "Building ThinkTank.slnx..."
 dotnet build ThinkTank.slnx --verbosity quiet --nologo 2>&1
 
