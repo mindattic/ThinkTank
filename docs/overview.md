@@ -2,6 +2,8 @@
 
 Blazor Server web app that seats Claude, ChatGPT, Gemini and DeepSeek at one table to debate your topic, with personas, parallel debates, mid-discussion interjections and LLM-driven votes.
 
+**Scope.** The complete product, every epic, feature and story built or still to build through ThinkTank 3.0, is [SPEC.md](SPEC.md); the current finish line (milestone MS-19, ThinkTank local 1.0) is [RELEASE.md](RELEASE.md). ThinkTank is a local app run from `R:\MindAttic\Apps\ThinkTank`; Azure hosting was retired on 2026-11-26 (TT-T16 brings this page up to date).
+
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/) [![Blazor Server](https://img.shields.io/badge/Blazor-Server-5C2D91)](https://learn.microsoft.com/aspnet/core/blazor/) [![C#](https://img.shields.io/badge/language-C%23-239120)](https://learn.microsoft.com/dotnet/csharp/) [![Tests](https://img.shields.io/badge/NUnit-296%20passing-2E7D32)](BIBLE.md) [![License](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)](#license)
 
 ```text

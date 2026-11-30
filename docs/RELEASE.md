@@ -36,13 +36,17 @@ Each line is also a `tickets milestone check` on MS-19.
 Tasks: TT-T80 under T84; TT-T81 under T85 (also part of the cross-repo MAT-T290); TT-T89 under T86; TT-T16 (after
 T80 and T81) under T87; TT-T62 → T63 → T64 under T17; TT-T3, TT-T4, TT-T8 under T88.
 
+The whole product, including what is built and the two milestones after this one, is in [SPEC.md](SPEC.md):
+MS-145 "ThinkTank 2.0: live debates with verdicts" (epics TT-T127 700, TT-T135 600, TT-T141 500) and MS-147
+"ThinkTank 3.0: finished" (epics TT-T146 400, TT-T151 300, TT-T158 200).
+
 ## 5. Out of scope (not before this milestone)
-- Public hosting anywhere: Hetzner (TT-T67/68/69 closed) and Azure (gone for good).
-- Multi-user isolation (per-user conversations), streaming replies, cost/progress indicators, onboarding.
-- Moving the UI onto MindAttic.Components / MindAttic.UiUx.
-- Auto-vote after N rounds (`docs/rfc/0001-auto-vote-after-n-rounds.md`).
-- Further test coverage beyond the core call path (ResponseLengthPreset, SettingsService, conversation persistence).
-- Repeat bughunt, run-all-tests and cleanup sweeps.
+- Streaming replies, the server-side runner, cost/progress, verdicts and auto-vote (RFC 0001), persona cards and
+  starter debates wait for MS-145.
+- The MindAttic.Components UI, accessibility and phone layout, export/search/archive, more providers, long-debate
+  performance and further tests wait for MS-147.
+- Permanent exclusions (public hosting, multi-tenant data, user admin and invites, scale-out, public share links,
+  repeat sweeps) are on the spec's **Never in the product** list (SPEC.md §2.2).
 
 ## 6. Current verified state
 - Sign-in (TT-T46), spend limits and usage table (TT-T47), hosted transport hardening (TT-T45), error page and input
@@ -58,3 +62,6 @@ T80 and T81) under T87; TT-T62 → T63 → T64 under T17; TT-T3, TT-T4, TT-T8 un
   (Plurality, quorum reached), no dissent.
 - Triage (M.LEGN-T61): 21 open → done 1 (TT-T41), duplicate 0, wont-do 10, kept 9 tasks + TT-T17 kept as a
   feature; new: 2 epics, 5 features, 1 task (TT-T89).
+- 2026-11-30 — MAT-T360 consolidation (MAT-T384): 10 open tasks → done 0, superseded 0, wont-do 0, kept 10 (TT-T16
+  retargeted at docs/overview.md); spec: built 28 (22 from USER_STORIES, 6 from closed plan tickets TT-T42..T47),
+  active 10 tasks, next milestones 16 stories (MS-145: 8, MS-147: 8).
