@@ -30,8 +30,8 @@ Each line is also a `tickets milestone check` on MS-19.
 ## 4. Epics, in priority order
 | Priority | Epic (ticket) | What it delivers | Features |
 |---|---|---|---|
-| 900 | TT-T82 Local-first runtime | Runs locally from R: on local SQL and Legion 28, no Azure, docs that match | TT-T84 Azure removal (990), TT-T85 Run from R: deploy (980), TT-T86 Legion 28 upgrade (970), TT-T87 Docs match local app (960) |
-| 800 | TT-T83 Observability and core tests | MindAttic.Log logging and tests on the core LLM call path | TT-T17 MindAttic.Log logging (890), TT-T88 Core call path tests (880) |
+| 900 | TT-T82 Runs locally on the platform | Runs locally from R: on local SQL and Legion 28, no Azure, docs that match | TT-T84 Cloud-free codebase (990), TT-T85 Installed like every app (980), TT-T86 On the current Legion (970), TT-T87 Docs describe the local app (960) |
+| 800 | TT-T83 Observable and proven core | MindAttic.Log logging and tests on the core LLM call path | TT-T17 MindAttic.Log logging (890), TT-T88 Core call path proven (880) |
 
 Tasks: TT-T80 under T84; TT-T81 under T85 (also part of the cross-repo MAT-T290); TT-T89 under T86; TT-T16 (after
 T80 and T81) under T87; TT-T62 → T63 → T64 under T17; TT-T3, TT-T4, TT-T8 under T88.
@@ -65,3 +65,4 @@ MS-145 "ThinkTank 2.0: live debates with verdicts" (epics TT-T127 700, TT-T135 6
 - 2026-11-30 — MAT-T360 consolidation (MAT-T384): 10 open tasks → done 0, superseded 0, wont-do 0, kept 10 (TT-T16
   retargeted at docs/overview.md); spec: built 28 (22 from USER_STORIES, 6 from closed plan tickets TT-T42..T47),
   active 10 tasks, next milestones 16 stories (MS-145: 8, MS-147: 8).
+- 2026-11-30 — MAT-T462 source-to-sea pass (MAT-T469): epics and features renamed to outcomes and capabilities; see SPEC.md section 8.

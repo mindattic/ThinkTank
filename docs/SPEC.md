@@ -10,6 +10,8 @@ status: living
 > in the tree. `docs/RELEASE.md` says which part of this the current milestone delivers.
 
 ## 1. Product definition
+**Place in the ecosystem:** a product (Apps) in the MindAttic ecosystem. It owns no platform concern: every LLM call and vote goes through MindAttic.Legion, keys and settings come from MindAttic.Vault, UI controls from MindAttic.Components.
+
 ThinkTank is a Blazor Server app that seats several LLMs (Claude, ChatGPT, Gemini, DeepSeek and, by 3.0, any
 provider MindAttic.Legion supports) at one table to debate a topic as personas, with the user interjecting and votes
 called by participants, by the user or every N rounds. Every call goes through MindAttic.Legion; keys come from
@@ -161,29 +163,29 @@ Sign-in, spend limits, usage records, cancellable runs, friendly errors and a ha
   As the owner, I want the Vault Desktop launcher hidden whenever the app is not on my own desktop, so that no browser action starts a process on the server.
   Evidence: TT-T42 (closed)
 
-### E4. Local-first runtime — TT-T82 — MS-19
-ThinkTank runs locally from R:\MindAttic\Apps\ThinkTank on local SQL and Legion 28, with no Azure leftovers and docs that match (priority 900).
+### E4. Runs locally on the platform — TT-T82 — MS-19
+ThinkTank runs entirely on the owner's machine on the shared platform: installed from the shared run menu, local SQL Server, LLM calls through the current Legion, no cloud leftovers, and docs that describe it as it is (priority 900).
 
-#### F4.1 Azure removal — TT-T84 — MS-19
+#### F4.1 Cloud-free codebase — TT-T84 — MS-19
 - **S4.1.1 Remove Azure leftovers** — TT-T80 — MS-19
   Task: azure-deploy.yml, the Azure Identity and Data Protection packages and their wiring are gone; a local key ring folder replaces them.
 
-#### F4.2 Run from R: deploy — TT-T85 — MS-19
+#### F4.2 Installed like every app — TT-T85 — MS-19
 - **S4.2.1 ThinkTank on R:** — TT-T81 — MS-19
   Task: the run menu deploys Debug and Release to R:\MindAttic\Apps\ThinkTank and both start.
 
-#### F4.3 Legion 28 upgrade — TT-T86 — MS-19
+#### F4.3 On the current Legion — TT-T86 — MS-19
 - **S4.3.1 Bump to Legion 28** — TT-T89 — MS-19
   Task: ThinkTank.Core references MindAttic.Legion 28.0.0 and builds clean.
 
-#### F4.4 Docs match local app — TT-T87 — MS-19
+#### F4.4 Docs describe the local app — TT-T87 — MS-19
 - **S4.4.1 Docs describe local app** — TT-T16 — MS-19
   Task: docs/overview.md and docs/BIBLE.md describe the local run from R:, local SQL, sign-in and Vault keys.
 
-### E5. Observability and core tests — TT-T83 — MS-19
+### E5. Observable and proven core — TT-T83 — MS-19
 ThinkTank logs to MindAttic.Log and its core LLM call path is under offline NUnit tests (priority 800).
 
-#### F5.1 MindAttic.Log logging — TT-T17 — MS-19
+#### F5.1 Logs through MindAttic.Log — TT-T17 — MS-19
 - **S5.1.1 Log setup** — TT-T62 — MS-19
   Task: Serilog WriteToMindAtticLog to the Vault-assigned log database at every entry point.
 - **S5.1.2 Log events** — TT-T63 — MS-19
@@ -191,7 +193,7 @@ ThinkTank logs to MindAttic.Log and its core LLM call path is under offline NUni
 - **S5.1.3 Unhandled exceptions and tests** — TT-T64 — MS-19
   Task: unhandled exceptions are logged; tests point the log at a temp file.
 
-#### F5.2 Core call path tests — TT-T88 — MS-19
+#### F5.2 Core call path proven — TT-T88 — MS-19
 - **S5.2.1 CallProvider dispatch tests** — TT-T3 — MS-19
   Task: NUnit tests for CallProvider dispatch, Claude fallback and auth precedence.
 - **S5.2.2 Prompt building tests** — TT-T4 — MS-19
@@ -280,7 +282,7 @@ The UI moves onto MindAttic.Components and works by keyboard and on a phone (pla
   - Given a dialog opens, when I press Tab and Escape, then focus is trapped inside and Escape closes it.
   - Given a 390 px wide screen, when I run a debate, then the roundtable, tooltips (with a tap alternative) and controls are all usable.
 
-### E10. Keep and extend — TT-T151 — MS-147
+### E10. Debates kept, every model seatable — TT-T151 — MS-147
 Debates are kept, searched and exported; every Legion provider can take a seat; long debates stay smooth (plan 2.9, 3.5, 3.6).
 
 #### F10.1 Export, search and archive — TT-T152 — MS-147
@@ -339,6 +341,7 @@ Chat.razor is split into components, the orchestration is tested and end-to-end 
 - **Testing:** offline NUnit tests (and spend-free end-to-end tests by 3.0), run only on `/test`.
 
 ## 6. Interfaces and dependencies
+- **Platform owners ([docs/ECOSYSTEM.md](../../docs/ECOSYSTEM.md)):** LLM calls, votes and usage — MindAttic.Legion; credentials and settings — MindAttic.Vault; sign-in — MindAttic.Authentication; logging — MindAttic.Log; UI controls — MindAttic.Components (TT-T148 requires M.COMP-T262); shipping — the shared run menu.
 - **Uses:** MindAttic.Legion (every LLM call and votes), MindAttic.Vault (keys and settings), MindAttic.Authentication
   (sign-in), MindAttic.Log (logging, MS-19), MindAttic.Components (UI, MS-147), the shared run menu (deploy to R:).
 - **Used by:** nothing; it is an end-user app.
@@ -354,3 +357,4 @@ Chat.razor is split into components, the orchestration is tested and end-to-end 
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from the BIBLE, USER_STORIES, RELEASE charter, improvement plan, code and ticket history; plan Phases 2-3 became MS-145 and MS-147; hosting-only items moved to Never | MAT-T384 |
+| 2026-11-30 | MAT-T462 source-to-sea pass: 9 renamed; root task TT-T81 seated under F4.2 (TT-T85); MS-145 epics require E4 (TT-T82), MS-147 epics require the 2.0 release (TT-T145); UI re-pointed to MindAttic.Components (TT-T148 requires M.COMP-T262); seatable providers follow Vault's catalog (TT-T155 related M.VALT-T200) | MAT-T469 |

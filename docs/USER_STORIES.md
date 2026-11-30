@@ -189,8 +189,8 @@ updated: 2026-10-03
 | TT-T79 | 2026-11-26 | fix | closed | Chat.razor RestoreAllAsync enumerates the live Conversations collection across awaits; a tab opened or closed during restore throws InvalidOperationException and skips restoring the remaining conversations | 7b25c67 |
 | TT-T80 | 2026-11-26 | chore | open | Remove Azure leftovers after the 2026-11-26 decommission (MAT-T297): .github/workflows/azure-deploy.yml, the Azure.Identity and Azure DataProtection Blobs/Keys packages and their Program.cs wiring (use a local key ring folder), web.config/App Service settings and lib/local-packages if only Azure CI needed them | — |
 | TT-T81 | 2026-11-26 | feature | open | ThinkTank: adopt (or confirm) the shared run menu over deploy-lib.ps1, run Redeploy, and confirm its exe lands and starts at R:\MindAttic\Apps\ThinkTank\Debug and \Release; repoint anything in the repo still naming an old deploy path. Outcome: both builds exist under R: and launch | — |
-| TT-T82 | 2026-11-27 | feature | open | ThinkTank runs locally from R:\MindAttic\Apps\ThinkTank on local SQL and Legion 28, with no Azure leftovers and docs that match | — |
-| TT-T83 | 2026-11-27 | feature | open | ThinkTank logs to MindAttic.Log and its core LLM call path is under offline NUnit tests | — |
+| TT-T82 | 2026-11-27 | feature | open | ThinkTank runs entirely on the owner's machine on the shared platform: installed from the shared run menu, local SQL Server, LLM calls through the current Legion, no cloud leftovers, and docs that describe it as it is | — |
+| TT-T83 | 2026-11-27 | feature | open | Every entry point logs through MindAttic.Log and the core debate call path is proven by offline NUnit tests | — |
 | TT-T84 | 2026-11-27 | feature | open | No Azure packages, Data Protection, deploy workflow or config remain after the 2026-11-26 decommission | — |
 | TT-T85 | 2026-11-27 | feature | open | Both ThinkTank builds land and start at R:\MindAttic\Apps\ThinkTank\{Debug,Release} | — |
 | TT-T86 | 2026-11-27 | feature | open | ThinkTank references MindAttic.Legion 28 and builds clean on it | — |
@@ -258,7 +258,7 @@ updated: 2026-10-03
 | TT-T148 | 2026-11-30 | feature | open | As the owner, I want ThinkTank's buttons, inputs, dialogs and tabs to come from MindAttic.Components with one theme in light and dark, so that it looks and behaves like the rest of MindAttic. | — |
 | TT-T149 | 2026-11-30 | feature | open | Keyboard-only use, focus handling, contrast and a 390 px layout. | — |
 | TT-T150 | 2026-11-30 | feature | open | As a user, I want to run a whole debate by keyboard and on a phone, so that ThinkTank works without a mouse or a wide screen. | — |
-| TT-T151 | 2026-11-30 | feature | open | Debates are kept, searched and exported; every Legion provider can take a seat; long debates stay smooth (plan 2.9, 3.5, 3.6). | — |
+| TT-T151 | 2026-11-30 | feature | open | Debates are kept, searched and exported, any model Legion offers can take a seat, and long debates stay smooth | — |
 | TT-T152 | 2026-11-30 | feature | open | Markdown/PDF export, search and archive instead of an ever-growing tab strip. | — |
 | TT-T153 | 2026-11-30 | feature | open | As a user, I want to export a debate to Markdown or PDF, search past debates and archive old ones, so that finished debates are kept and findable without an endless tab strip. | — |
 | TT-T154 | 2026-11-30 | feature | open | Any provider Legion knows can take a seat, with model pickers. | — |
@@ -272,3 +272,4 @@ updated: 2026-10-03
 | TT-T162 | 2026-11-30 | feature | open | As a maintainer, I want end-to-end tests that drive sign-in and a debate against a fake Legion provider at phone and desktop sizes, so that the whole app is checked without spending a cent. | — |
 | TT-T163 | 2026-11-30 | feature | open | Fit and finish, docs current, Release on R:, owner sign-off: the finished product. | — |
 | TT-T164 | 2026-11-30 | feature | open | As the owner, I want ThinkTank 3.0 polished, documented and deployed, so that the finished ThinkTank is what I run. | — |
+| TT-T165 | 2026-11-30 | fix | open | The pre-commit hook builds the whole solution (15+ minutes, and the shared compiler hangs) even for docs-only commits; skip the build when every staged file is under docs/ or is Markdown, keep the full build for any code change | — |
