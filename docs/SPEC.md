@@ -357,4 +357,4 @@ Chat.razor is split into components, the orchestration is tested and end-to-end 
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from the BIBLE, USER_STORIES, RELEASE charter, improvement plan, code and ticket history; plan Phases 2-3 became MS-145 and MS-147; hosting-only items moved to Never | MAT-T384 |
-| 2026-11-30 | MAT-T462 source-to-sea pass: 9 renamed; root task TT-T81 seated under F4.2 (TT-T85); MS-145 epics require E4 (TT-T82), MS-147 epics require the 2.0 release (TT-T145); UI re-pointed to MindAttic.Components (TT-T148 requires M.COMP-T262); seatable providers follow Vault's catalog (TT-T155 related M.VALT-T200) | MAT-T469 |
+| 2026-11-30 | MAT-T462 single-source pass: 9 renamed; root task TT-T81 seated under F4.2 (TT-T85); MS-145 epics require E4 (TT-T82), MS-147 epics require the 2.0 release (TT-T145); UI re-pointed to MindAttic.Components (TT-T148 requires M.COMP-T262); seatable providers follow Vault's catalog (TT-T155 related M.VALT-T200) | MAT-T469 |
