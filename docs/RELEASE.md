@@ -14,17 +14,17 @@ with interjections and LLM-driven votes, every call routed through MindAttic.Leg
 
 ## 2. The milestone: ThinkTank local 1.0 {#milestone}
 - **Milestone:** MS-19, "ThinkTank local 1.0"
-- **Published means:** an internal tool on `R:\MindAttic\Apps\ThinkTank\{Debug,Release}`, run through the shared
+- **Published means:** an internal tool on `<Release folder>\ThinkTank`, run through the shared
   run menu (`run.ps1`) against local SQL. Not hosted publicly.
 - **The natural stopping point:** ThinkTank gained sign-in, spend limits and an Azure deploy in November 2026, then
-  Azure was decommissioned (2026-11-26). Once the Azure leftovers are gone, both builds run from R:, it is on Legion
+  Azure was decommissioned (2026-11-26). Once the Azure leftovers are gone, the Release build runs from the Release folder, it is on Legion
   28, it logs to MindAttic.Log, its core LLM call path is tested and the docs describe the local app, it is a
   complete, coherent local tool.
 
 ## 3. Done when (acceptance checks)
 Each line is also a `tickets milestone check` on MS-19.
 1. build — `ThinkTank.slnx` builds clean on main.
-2. exists — `R:\MindAttic\Apps\ThinkTank\Release`.
+2. exists — `<Release folder>\ThinkTank`.
 3. signoff — the owner signs in locally, runs a four-seat debate, interjects and calls a vote end to end.
 
 ## 4. Epics, in priority order

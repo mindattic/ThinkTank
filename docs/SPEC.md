@@ -15,7 +15,7 @@ status: living
 ThinkTank is a Blazor Server app that seats several LLMs (Claude, ChatGPT, Gemini, DeepSeek and, by 3.0, any
 provider MindAttic.Legion supports) at one table to debate a topic as personas, with the user interjecting and votes
 called by participants, by the user or every N rounds. Every call goes through MindAttic.Legion; keys come from
-MindAttic.Vault. It is the owner's internal tool, run locally from `R:\MindAttic\Apps\ThinkTank`. The finished
+MindAttic.Vault. It is the owner's internal tool, run locally from `<Release folder>\ThinkTank`. The finished
 product is ThinkTank 3.0: live streamed debates that survive a refresh and end in a verdict, visible personas and
 costs, one accessible UI on MindAttic.Components, debates kept and exported, and a tested core. The scope follows
 `docs/plans/thinktank-improvement-plan.md` Phases 2 and 3, minus everything that only made sense for public hosting.
@@ -172,7 +172,7 @@ ThinkTank runs entirely on the owner's machine on the shared platform: installed
 
 #### F4.2 Installed like every app — TT-T85 — MS-19
 - **S4.2.1 ThinkTank on R:** — TT-T81 — MS-19
-  Task: the run menu deploys Debug and Release to R:\MindAttic\Apps\ThinkTank and both start.
+  Task: the run menu deploys Release to <Release folder>\ThinkTank and it starts; Run Debug starts from the repo.
 
 #### F4.3 On the current Legion — TT-T86 — MS-19
 - **S4.3.1 Bump to Legion 28** — TT-T89 — MS-19
@@ -261,7 +261,7 @@ A landing page with starter debates, then the 2.0 polish and release (plan 2.3).
 - **S8.2.1 ThinkTank 2.0 release** — TT-T145 — MS-145
   As the owner, I want ThinkTank 2.0 polished, documented and deployed, so that live debates with verdicts are what I run.
   Acceptance:
-  - Given every 2.0 story is closed, when Release is deployed from the run menu, then it starts from R:\MindAttic\Apps\ThinkTank\Release.
+  - Given every 2.0 story is closed, when Release is deployed from the run menu, then it starts from <Release folder>\ThinkTank.
   - Given the docs, when read, then overview, BIBLE, SPEC and USER_STORIES describe 2.0.
   - Given the owner runs the 2.0 flows, when satisfied, then they sign off the 2.0 milestone.
 
@@ -326,7 +326,7 @@ Chat.razor is split into components, the orchestration is tested and end-to-end 
 - **S11.3.1 ThinkTank 3.0 release** — TT-T164 — MS-147
   As the owner, I want ThinkTank 3.0 polished, documented and deployed, so that the finished ThinkTank is what I run.
   Acceptance:
-  - Given every 3.0 story is closed, when Release is deployed from the run menu, then it starts from R:\MindAttic\Apps\ThinkTank\Release.
+  - Given every 3.0 story is closed, when Release is deployed from the run menu, then it starts from <Release folder>\ThinkTank.
   - Given the docs, when read, then overview, BIBLE, SPEC and USER_STORIES describe 3.0 with no stale statement.
   - Given the owner runs the 3.0 flows, when satisfied, then they sign off the 3.0 milestone.
 
