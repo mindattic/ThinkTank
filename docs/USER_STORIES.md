@@ -274,6 +274,6 @@ updated: 2026-10-03
 | TT-T164 | 2026-11-30 | feature | open | As the owner, I want ThinkTank 3.0 polished, documented and deployed, so that the finished ThinkTank is what I run. | — |
 | TT-T165 | 2026-11-30 | fix | closed | The pre-commit hook builds the whole solution (15+ minutes, and the shared compiler hangs) even for docs-only commits; skip the build when every staged file is under docs/ or is Markdown, keep the full build for any code change | 638531a |
 | TT-T166 | 2026-12-01 | chore | closed | Remove remaining Azure leftovers: Azure.Identity + Azure DataProtection Blobs/Keys package refs and Program.cs/ThinkTankHosting.cs Azure key-ring wiring (switch to local key ring folder only), ThinkTank.Blazor/web.config and its App-Service-specific settings, and lib/local-packages + its nuget.config source if nothing but the removed Azure CI workflow needed them | 9884ba8 |
-| TT-T167 | 2026-12-03 | chore | open | Commit the regenerated docs/USER_STORIES.md before the workspace reset (MAT-T541) | — |
+| TT-T167 | 2026-12-03 | chore | closed | Commit the regenerated docs/USER_STORIES.md before the workspace reset (MAT-T541) | 326d83e |
 | TT-T168 | 2026-12-03 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
-| TT-T169 | 2026-12-03 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
+| TT-T169 | 2026-12-03 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
