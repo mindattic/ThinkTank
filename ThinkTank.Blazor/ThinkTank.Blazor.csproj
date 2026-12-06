@@ -12,4 +12,9 @@
         <ProjectReference Include="..\ThinkTank.Shared\ThinkTank.Shared.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+        <!-- TT-T62: MindAttic.Log, the workspace's one logging schema (Serilog into the Vault-assigned MindAttic.Log.db). -->
+        <PackageReference Include="MindAttic.Log" Version="4.0.0" />
+    </ItemGroup>
+
 </Project>

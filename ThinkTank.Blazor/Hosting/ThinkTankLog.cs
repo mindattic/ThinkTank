@@ -1,0 +1,59 @@
+using MindAttic.Log;
+using MindAttic.Log.Extensions;
+using MindAttic.Vault.Paths;
+using Serilog;
+using Serilog.Core;
+using Serilog.Events;
+
+namespace ThinkTank.Blazor.Hosting;
+
+/// <summary>
+/// Wires MindAttic.Log, the workspace's one logging schema, for every ThinkTank process (TT-T62), following
+/// the Orchestrator's OrchestratorLog: its own standalone <c>MindAttic.Log.db</c> at the path MindAttic Vault
+/// assigns it (<see cref="VaultPaths.LoggingDbPath"/>), each entry tagged with its <c>Component</c>
+/// (the web host, or the <c>--write-settings-manifest</c> CLI run). Browse it with MindAttic.Log.Reader.
+/// </summary>
+public static class ThinkTankLog
+{
+    /// <summary>The application name the log entries are written under and the log database is named for.</summary>
+    public const string Application = "ThinkTank";
+
+    /// <summary>The log database every ThinkTank process writes (open it with MindAttic.Log.Reader).</summary>
+    public static string DbPath => VaultPaths.LoggingDbPath(Application);
+
+    /// <summary>
+    /// Points the static <see cref="Serilog.Log"/> at MindAttic.Log, tagging entries with <paramref name="component"/>.
+    /// Call once, at the entry point. Logging never stops ThinkTank from starting: when the log database can't be
+    /// opened, the reason goes to stderr and the process carries on with the silent logger.
+    /// </summary>
+    public static void Start(string component)
+    {
+        try
+        {
+            Serilog.Log.Logger = new LoggerConfiguration()
+                .MinimumLevel.Information()
+                // ASP.NET Core's own per-request chatter stays out; its warnings and errors still land.
+                .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+                .MinimumLevel.Override("System", LogEventLevel.Warning)
+                .Enrich.WithProperty("Component", component)
+                .WriteToMindAtticLog(new MindAtticLogOptions
+                {
+                    Application = Application,
+                    DbPath = DbPath,
+                })
+                .CreateLogger();
+            // Environment.Exit paths skip the end of Program.cs, so flush on process exit too.
+            AppDomain.CurrentDomain.ProcessExit += (_, _) => Stop();
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"[thinktank] MindAttic.Log could not be opened, so this run is not logged. ({ex.GetBaseException().Message})");
+        }
+    }
+
+    /// <summary>A logger whose entries land in the log's Category column as <paramref name="category"/>.</summary>
+    public static Serilog.ILogger For(string category) => Serilog.Log.ForContext(Constants.SourceContextPropertyName, category);
+
+    /// <summary>Flushes and closes the log; call once, at exit.</summary>
+    public static void Stop() => Serilog.Log.CloseAndFlush();
+}

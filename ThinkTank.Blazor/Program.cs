@@ -8,12 +8,22 @@ using MindAttic.Vault.Configuration;
 using Microsoft.AspNetCore.DataProtection;
 using ThinkTank.Core.Data;
 using Microsoft.EntityFrameworkCore;
+using Serilog;
+
+var writingManifest = args.Any(a => string.Equals(a, MindAttic.Vault.Settings.Manifest.SettingsManifestCommand.Switch, StringComparison.OrdinalIgnoreCase));
+
+// TT-T62: MindAttic.Log at the Vault-assigned MindAttic.Log.db, tagged with which entry point this run is.
+ThinkTankLog.Start(writingManifest ? "SettingsManifest" : "Web");
+var startupLog = ThinkTankLog.For("Startup");
+startupLog.Information("ThinkTank starting ({Component})", writingManifest ? "SettingsManifest" : "Web");
 
 var builder = WebApplication.CreateBuilder(args);
+// Every ILogger<T> in the app writes to MindAttic.Log as well as the console (the static logger above).
+builder.Logging.AddSerilog(dispose: false);
 
 // LAMP (TT-T27): `--write-settings-manifest` seeds ThinkTank's Vault settings (importing today's values
 // from Settings.json once) and writes the manifest MindAttic.Vault.Desktop renders, then exits.
-if (args.Any(a => string.Equals(a, MindAttic.Vault.Settings.Manifest.SettingsManifestCommand.Switch, StringComparison.OrdinalIgnoreCase)))
+if (writingManifest)
 {
     ThinkTankSettingsSource.Open(builder.Configuration);
     if (MindAttic.Vault.Settings.Manifest.SettingsManifestCommand.TryRun<ThinkTankSettings>(args)) return;
@@ -80,6 +90,7 @@ try { hosting = ThinkTankHosting.Read(builder.Configuration, thinkTankSettings.C
 catch (ThinkTankHostingException ex)
 {
     Console.Error.WriteLine(ex.Message);
+    startupLog.Fatal(ex, "Hosting configuration is incomplete; not starting");
     Environment.Exit(78); // EX_CONFIG: the platform should see a failed start at once
     return;
 }
@@ -92,6 +103,7 @@ var connectionString = ThinkTankDatabase.Resolve(builder.Configuration, hosted: 
 if (connectionString is null)
 {
     Console.Error.WriteLine("[thinktank] Hosted mode: no database is configured (ConnectionStrings:ThinkTank, env ConnectionStrings__ThinkTank). Not starting.");
+    startupLog.Fatal("Hosted mode: no database is configured; not starting");
     Environment.Exit(78);
     return;
 }
@@ -119,6 +131,7 @@ catch (Exception ex)
 {
     Console.Error.WriteLine(ex is ThinkTankHostingException ? ex.Message
         : $"[thinktank] MindAttic.Authentication could not be registered, so there would be no login. Not starting. ({ex.Message})");
+    startupLog.Fatal(ex, "Sign-in could not be registered; not starting");
     Environment.Exit(78);
     return;
 }
@@ -131,6 +144,7 @@ try { await SignInStartup.EnsureReadyAsync(app.Services, hosting, Console.WriteL
 catch (ThinkTankHostingException ex)
 {
     Console.Error.WriteLine(ex.Message);
+    startupLog.Fatal(ex, "Sign-in is not ready; not starting");
     Environment.Exit(78);
     return;
 }
@@ -149,6 +163,7 @@ try
 catch (Exception ex)
 {
     Console.Error.WriteLine($"[thinktank] The usage table (database ThinkTank, schema app) could not be read or migrated, so no LLM call could be counted. Not starting. ({ex.GetBaseException().Message})");
+    startupLog.Fatal(ex, "The usage table could not be read or migrated; not starting");
     Environment.Exit(78);
     return;
 }
@@ -171,4 +186,6 @@ app.MapRazorComponents<App>()
 // /login, /mfa, /account*, /_ma-auth/*, /healthz and /healthz/db.
 app.MapSignInPages(hosting);
 
-app.Run();
+startupLog.Information("ThinkTank listening ({Mode})", hosting.IsPublic ? "Public" : "Local");
+try { app.Run(); }
+finally { ThinkTankLog.Stop(); }
