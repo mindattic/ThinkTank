@@ -1,6 +1,7 @@
 using MindAttic.Legion;
 using MindAttic.Vault.Paths;
 using NUnit.Framework;
+using ThinkTank.Blazor.Hosting;
 using ThinkTank.Core.Services;
 
 namespace ThinkTank.UnitTests;
@@ -33,7 +34,14 @@ public class TestAssemblySetup
         VaultRoot = Path.Combine(Path.GetTempPath(), $"ThinkTankVault-{Guid.NewGuid():N}");
         Environment.SetEnvironmentVariable(VaultPaths.RoamingRootEnvVar, Path.Combine(VaultRoot, "roaming"));
         Environment.SetEnvironmentVariable(VaultPaths.LocalRootEnvVar, Path.Combine(VaultRoot, "local"));
+
+        // TT-T64: anything a test logs through ThinkTankLog goes to a temp file, never the real MindAttic.Log.db.
+        LogDbPath = Path.Combine(VaultRoot, "log", "MindAttic.Log.db");
+        Environment.SetEnvironmentVariable(ThinkTankLog.DbPathEnvVar, LogDbPath);
     }
+
+    /// <summary>The temp log database this run's tests write (TT-T64).</summary>
+    public static string LogDbPath { get; private set; } = "";
 
     [OneTimeTearDown]
     public void RestoreSharedCredentialsRoot()
@@ -41,6 +49,9 @@ public class TestAssemblySetup
         Environment.SetEnvironmentVariable(EnvVar, originalSharedRoot);
         Environment.SetEnvironmentVariable(VaultPaths.RoamingRootEnvVar, null);
         Environment.SetEnvironmentVariable(VaultPaths.LocalRootEnvVar, null);
+        // Close the log before its temp folder goes, so the sink doesn't hold the file open.
+        ThinkTankLog.Stop();
+        Environment.SetEnvironmentVariable(ThinkTankLog.DbPathEnvVar, null);
         foreach (var dir in new[] { sharedCredentialsSandbox, VaultRoot })
         {
             try
