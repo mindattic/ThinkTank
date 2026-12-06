@@ -143,8 +143,12 @@ public sealed class LlmSpendGuard
         var limits = Limits;
         using var lease = ActionLimiter(limits).AttemptAcquire($"{user.ToLowerInvariant()}|{action}");
         if (!lease.IsAcquired)
+        {
+            logger.LogInformation("{Action} refused for {User}: rate limit ({Permits} every {Window}s)",
+                action, user, limits.ActionPermitLimit, limits.ActionWindowSeconds);
             throw new UserFacingException(
                 $"Too many {action} actions: at most {limits.ActionPermitLimit} every {limits.ActionWindowSeconds} seconds. Wait a moment and try again.");
+        }
     }
 
     /// <summary>
@@ -165,7 +169,10 @@ public sealed class LlmSpendGuard
             return n + 1;
         });
         if (!admitted)
+        {
+            logger.LogInformation("Run refused for {User}: {Max} run(s) already going", user, max);
             throw new UserFacingException($"You already have {max} conversation(s) running. Pause one before starting another.");
+        }
         return new RunLease(this, user, Math.Clamp(requestedRounds, 1, limits.MaxRoundsPerRun));
     }
 
@@ -202,9 +209,13 @@ public sealed class LlmSpendGuard
             {
                 used = await store.CountSinceAsync(caller.UserName, dayStart, ct);
                 if (used + calls.Count > budget)
+                {
+                    logger.LogInformation("{Kind} refused for {User}: daily LLM call budget ({Used} of {Budget} used, {Needed} needed)",
+                        caller.Kind, caller.UserName, used, budget, calls.Count);
                     throw new UserFacingException(
                         $"You have used {used} of today's {budget} LLM calls{(calls.Count > 1 ? $" and this needs {calls.Count}" : "")}. " +
                         "The budget resets at midnight UTC.");
+                }
                 rows = calls.Select(c => new LlmUsage
                 {
                     UserName = caller.UserName,

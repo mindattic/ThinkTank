@@ -12,6 +12,9 @@ namespace ThinkTank.Core.Services;
 /// </summary>
 public class ChatConversationsService
 {
+    /// <summary>The log category conversation changes are written under (TT-T63).</summary>
+    private const string LogCategory = "ThinkTank.Conversations";
+
     private readonly ThinkTankSettingsService settings;
 
     /// <summary>Observable collection of all open conversation tabs, bound to the tab bar UI.</summary>
@@ -98,6 +101,7 @@ public class ChatConversationsService
         Conversations.Add(convo);
         ActiveConversation = convo;
         Persist();
+        CoreLog.Info(LogCategory, "Conversation {ChatId} created", chatId);
         Changed?.Invoke();
         return convo;
     }
@@ -117,6 +121,8 @@ public class ChatConversationsService
         if (ActiveConversation?.ChatId == chatId)
             ActiveConversation = Conversations.LastOrDefault();
         Persist();
+        CoreLog.Info(LogCategory, "Conversation {ChatId} closed ({Messages} messages, {Participants} participants)",
+            chatId, convo.Messages.Count, convo.Participants.Count);
         Changed?.Invoke();
     }
 

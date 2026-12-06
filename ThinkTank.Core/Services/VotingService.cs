@@ -102,7 +102,7 @@ public class VotingService(LlmVotingService llmVoting, ThinkTankSettingsService 
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine($"[ThinkTank.Voting] failed to read model override for '{providerId}': {ex.Message}");
+                CoreLog.Warning("ThinkTank.Voting", ex, "Model override could not be read for provider {Provider}", providerId);
             }
         }
         votingConfig.ApiKeys = apiKeys;
@@ -162,7 +162,7 @@ public class VotingService(LlmVotingService llmVoting, ThinkTankSettingsService 
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"[ThinkTank.Voting] malformed auth override (field '{field}'): {ex.Message}");
+            CoreLog.Warning("ThinkTank.Voting", ex, "Malformed auth override (field {Field})", field);
             return null;
         }
     }

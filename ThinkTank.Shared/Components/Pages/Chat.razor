@@ -594,6 +594,7 @@
                 return;
 
             var msg = t.Exception.GetBaseException().Message;
+            Log.LogWarning(t.Exception.GetBaseException(), "{Label} failed", label);
             _ = InvokeAsync(() =>
             {
                 var ts = DateTimeOffset.UtcNow;
@@ -603,10 +604,6 @@
                     Active.Diagnostics.Add(new PersistedStatusEvent(ts, text));
                     ActiveState.Diagnostics.Add(new StatusEvent(ts, text));
                     Conversations.NotifyChanged();
-                }
-                else
-                {
-                    Console.Error.WriteLine($"[ThinkTank.Chat] {text}");
                 }
                 StateHasChanged();
             });
@@ -824,6 +821,8 @@
         });
 
         Conversations.NotifyChanged();
+        Log.LogInformation("Participant added to chat {ChatId}: Legion persona {PersonaId} on {Provider}",
+            Active.ChatId, persona.Id, _legionSelectedProvider);
         _legionPickerVisible = false;
     }
 
@@ -832,6 +831,7 @@
         if (Active is null) return;
         Active.Participants.Remove(p);
         Conversations.NotifyChanged();
+        Log.LogInformation("Participant removed from chat {ChatId}: {ParticipantId} (persona {PersonaId})", Active.ChatId, p.ParticipantId, p.PersonaId);
     }
 
     private ConversationUiState GetState(ChatConversation? c)
@@ -878,6 +878,8 @@
             AddParticipant(Active, t);
 
         Conversations.NotifyChanged();
+        Log.LogInformation("Participant {Change} chat {ChatId}: template {TemplateId} on {Provider}",
+            existing is null ? "added to" : "removed from", Active.ChatId, t.TemplateId, t.ProviderId);
     }
 
     private void AddParticipant(ChatConversation convo, ParticipantTemplate t)
@@ -940,6 +942,7 @@
         }
         catch (UserFacingException ex)
         {
+            Log.LogInformation("Run refused for chat {ChatId}: {Reason}", active.ChatId, ex.Message);
             state.Error = ex.Message;
             return;
         }
@@ -983,6 +986,9 @@
                 });
             }
         }
+
+        Log.LogInformation("Run {Kind} for chat {ChatId}: {Participants} participants, up to {Rounds} rounds",
+            isResume ? "resumed" : "started", active.ChatId, active.Participants.Count, lease.MaxRounds);
 
         // Every pending user/vote turn was also added to state.Messages when it was queued, so
         // the history rebuilt above already carries it; appending it again would duplicate it.
@@ -1203,6 +1209,8 @@
         state.RunCts = null;
         state.Running = false;
         state.CurrentSpeaker = null;
+        Log.LogInformation("Run ended for chat {ChatId} after round {Round} ({Reason})", active.ChatId, round,
+            state.StopRequested ? "stopped" : "finished");
         if (!_lifetime.IsCancellationRequested)
             StateHasChanged();
     }
@@ -1301,6 +1309,7 @@
         {
             // Pause (TT-T43): cancels the provider call in flight at once, not after it returns.
             ActiveState.RequestStop();
+            Log.LogInformation("Run paused for chat {ChatId}", Active.ChatId);
             return;
         }
 
@@ -1521,6 +1530,7 @@
             {
                 convo.Title = InputLimits.Clip(_renameText.Trim(), Settings.Limits.Title);
                 Conversations.NotifyChanged();
+                Log.LogInformation("Conversation {ChatId} renamed", convo.ChatId);
             }
         }
         CancelRename();
@@ -1741,6 +1751,8 @@
             var context = active.Topic ?? "";
             Guard.CheckAction(LlmCaller.Current?.UserName, "Vote");
 
+            Log.LogInformation("Vote called in chat {ChatId}: {VoteType}, {Voters} voters, {Options} options",
+                active.ChatId, _voteType, active.Participants.Count, options.Count);
             var result = await VotingService.VoteAsync(active.Participants, _voteQuestion, context, options, quorum, _lifetime.Token);
 
             var voteText = $"[VOTE] Question: {_voteQuestion}\nDecision: {result.Consensus} ({result.ConsensusStrength:P0} agreement)\nSummary: {result.NarrativeSummary}";
@@ -1829,6 +1841,8 @@
         _showMidConvoAdd = false;
 
         AddParticipant(active, t);
+        Log.LogInformation("Participant joined chat {ChatId} mid-conversation: template {TemplateId} on {Provider}",
+            active.ChatId, t.TemplateId, t.ProviderId);
 
         var round = ActiveState.Messages.Count > 0 ? ActiveState.Messages.Max(m => m.Round) : 1;
         var announcement = new ConversationUiMessage

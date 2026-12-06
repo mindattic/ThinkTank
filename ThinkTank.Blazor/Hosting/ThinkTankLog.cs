@@ -4,6 +4,8 @@ using MindAttic.Vault.Paths;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;
+using Serilog.Extensions.Logging;
+using ThinkTank.Core.Services;
 
 namespace ThinkTank.Blazor.Hosting;
 
@@ -42,6 +44,9 @@ public static class ThinkTankLog
                     DbPath = DbPath,
                 })
                 .CreateLogger();
+            // TT-T63: ThinkTank.Core's settings store and static helpers run before the host's DI exists;
+            // until Program.cs hands them the host's factory they log straight to MindAttic.Log.
+            CoreLog.Factory = new SerilogLoggerFactory(dispose: false);
             // Environment.Exit paths skip the end of Program.cs, so flush on process exit too.
             AppDomain.CurrentDomain.ProcessExit += (_, _) => Stop();
         }

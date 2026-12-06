@@ -157,6 +157,7 @@
 
         ThinkTankSettings.Templates.Add(template);
         ThinkTankSettings.SaveTemplates(ThinkTankSettings.Templates);
+        Log.LogInformation("Persona {TemplateId} added on {Provider}", template.TemplateId, providerId);
         _activeTemplateId = template.TemplateId;
         _lastError = null;
         StateHasChanged();
@@ -216,6 +217,7 @@
         var idx = ThinkTankSettings.Templates.FindIndex(t => t.TemplateId == _activeTemplate.TemplateId);
         ThinkTankSettings.Templates.RemoveAll(t => t.TemplateId == _activeTemplate.TemplateId);
         ThinkTankSettings.SaveTemplates(ThinkTankSettings.Templates);
+        Log.LogInformation("Persona {TemplateId} removed", _activeTemplate.TemplateId);
 
         if (ThinkTankSettings.Templates.Count == 0)
         {
@@ -277,6 +279,7 @@
 
         _templatesDirty = false;
         ThinkTankSettings.SaveTemplates(ThinkTankSettings.Templates);
+        Log.LogInformation("Persona {TemplateId} saved", _activeTemplate.TemplateId);
     }
 
     private async Task GeneratePersonality()
@@ -309,6 +312,7 @@
             {
                 ThinkTankSettings.Templates[idx] = ThinkTankSettings.Templates[idx] with { PersonalityMarkdown = InputLimits.Clip(md, ThinkTankSettings.Limits.Persona) };
                 ThinkTankSettings.SaveTemplates(ThinkTankSettings.Templates);
+                Log.LogInformation("Persona {TemplateId} personality generated on {Provider}", template.TemplateId, template.ProviderId);
             }
         }
         catch (Exception ex)

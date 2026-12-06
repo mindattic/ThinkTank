@@ -148,7 +148,7 @@ public class ThinkTankSettingsService
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"[ThinkTank.Settings] legacy folder migration failed: {ex.Message}");
+            CoreLog.Warning("ThinkTank.Settings", ex, "Legacy settings folder migration failed");
         }
     }
 
@@ -250,7 +250,7 @@ public class ThinkTankSettingsService
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"[ThinkTank.Settings] EnsureDefaultsIfMissing failed: {ex.Message}");
+            CoreLog.Warning("ThinkTank.Settings", ex, "Default personas could not be seeded");
         }
     }
 
@@ -280,7 +280,7 @@ public class ThinkTankSettingsService
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"[ThinkTank.Settings] EnsurePersonalityFiles failed: {ex.Message}");
+            CoreLog.Warning("ThinkTank.Settings", ex, "Default personality files could not be written");
         }
 
         void WriteIfMissing(string fileName, string markdown)
@@ -320,18 +320,18 @@ public class ThinkTankSettingsService
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"[ThinkTank.Settings] failed to load Settings.json (will reinitialize with defaults): {ex.Message}");
+            CoreLog.Error("ThinkTank.Settings", ex, "Settings.json could not be read; reinitializing with defaults");
             // The caller seeds defaults and saves over this file; keep the unreadable one so the user's
             // templates and conversations can be recovered by hand.
             try
             {
                 var backup = $"{SettingsPath}.corrupt-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 File.Copy(SettingsPath, backup, overwrite: true);
-                Console.Error.WriteLine($"[ThinkTank.Settings] the unreadable file was kept as {backup}");
+                CoreLog.Warning("ThinkTank.Settings", null, "The unreadable Settings.json was kept as {Backup}", backup);
             }
             catch (Exception copyEx)
             {
-                Console.Error.WriteLine($"[ThinkTank.Settings] could not back up the unreadable Settings.json: {copyEx.Message}");
+                CoreLog.Error("ThinkTank.Settings", copyEx, "The unreadable Settings.json could not be backed up");
             }
             return false;
         }
@@ -367,7 +367,7 @@ public class ThinkTankSettingsService
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine($"[ThinkTank.Settings] Save failed: {ex.Message}");
+                CoreLog.Error("ThinkTank.Settings", ex, "Settings.json could not be saved; persona and conversation changes are not on disk");
             }
         }
     }

@@ -141,7 +141,7 @@ public static class ChatStorage
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"[ThinkTank.ChatStorage] failed to migrate legacy chat.json for '{chatId}': {ex.Message}");
+            CoreLog.Warning("ThinkTank.ChatStorage", ex, "Legacy chat.json could not be migrated for chat {ChatId}", chatId);
             return;
         }
 
@@ -151,7 +151,7 @@ public static class ChatStorage
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"[ThinkTank.ChatStorage] migrated but failed to rename legacy chat.json for '{chatId}': {ex.Message}");
+            CoreLog.Warning("ThinkTank.ChatStorage", ex, "Legacy chat.json was migrated but could not be renamed for chat {ChatId}", chatId);
         }
     }
 
@@ -212,7 +212,7 @@ public static class ChatStorage
                 }
                 catch (Exception ex)
                 {
-                    Console.Error.WriteLine($"[ThinkTank.ChatStorage] skipping malformed line in chat '{chatId}': {ex.Message}");
+                    CoreLog.Warning("ThinkTank.ChatStorage", ex, "Skipping a malformed line in chat {ChatId}", chatId);
                     continue;
                 }
 

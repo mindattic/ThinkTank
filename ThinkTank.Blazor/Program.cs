@@ -137,6 +137,8 @@ catch (Exception ex)
 }
 
 var app = builder.Build();
+// TT-T63: from here ThinkTank.Core's static logging goes through the host's loggers (console and MindAttic.Log).
+CoreLog.Factory = app.Services.GetRequiredService<ILoggerFactory>();
 
 // Prove a sign-in is possible before listening: pepper present, auth schema current (migrated here),
 // first account seeded from the bootstrap token when there is none.

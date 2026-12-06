@@ -133,7 +133,7 @@ public class ThinkTankService
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"[ThinkTank.Diagnostics] emit failed for '{providerId}': {ex.Message}");
+            CoreLog.Warning("ThinkTank.Diagnostics", ex, "Diagnostics could not be emitted for provider {Provider}", providerId);
         }
     }
 

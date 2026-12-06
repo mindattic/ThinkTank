@@ -57,7 +57,7 @@ public class PsychometricProfileService
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine($"[ThinkTank.Psychometrics] failed to read profile for '{id}': {ex.Message}");
+                CoreLog.Warning("ThinkTank.Psychometrics", ex, "Psychometric profile {PersonaId} could not be read", id);
                 return null;
             }
         });
