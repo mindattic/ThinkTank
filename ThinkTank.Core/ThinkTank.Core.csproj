@@ -8,7 +8,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="MindAttic.Legion" Version="27.0.0" />
+        <PackageReference Include="MindAttic.Legion" Version="28.0.0" />
         <PackageReference Include="MindAttic.Vault" Version="7.0.0" />
 
         <!-- TT-T46: sign-in. MindAttic.Authentication owns the auth schema; ThinkTank's DbContext implements its
