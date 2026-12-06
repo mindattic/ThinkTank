@@ -2,9 +2,9 @@
 
 Blazor Server web app that seats Claude, ChatGPT, Gemini and DeepSeek at one table to debate your topic, with personas, parallel debates, mid-discussion interjections and LLM-driven votes.
 
-**Scope.** The complete product, every epic, feature and story built or still to build through ThinkTank 3.0, is [SPEC.md](SPEC.md); the current finish line (milestone MS-19, ThinkTank local 1.0) is [RELEASE.md](RELEASE.md). ThinkTank is a local app run from `<Release folder>\ThinkTank` (`R:\Apps\ThinkTank` here); Azure hosting was retired on 2026-11-26 (TT-T16 brings this page up to date).
+**Scope.** The complete product, every epic, feature and story built or still to build through ThinkTank 3.0, is [SPEC.md](SPEC.md); the current finish line (milestone MS-19, ThinkTank local 1.0) is [RELEASE.md](RELEASE.md). ThinkTank is a local app: it runs from `<Release folder>\ThinkTank` (`R:\Apps\ThinkTank` here) through the shared run menu, `run.ps1`. It is not hosted anywhere; Azure hosting was retired on 2026-11-26.
 
-[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/) [![Blazor Server](https://img.shields.io/badge/Blazor-Server-5C2D91)](https://learn.microsoft.com/aspnet/core/blazor/) [![C#](https://img.shields.io/badge/language-C%23-239120)](https://learn.microsoft.com/dotnet/csharp/) [![Tests](https://img.shields.io/badge/NUnit-296%20passing-2E7D32)](BIBLE.md) [![License](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)](#license)
+[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/) [![Blazor Server](https://img.shields.io/badge/Blazor-Server-5C2D91)](https://learn.microsoft.com/aspnet/core/blazor/) [![C#](https://img.shields.io/badge/language-C%23-239120)](https://learn.microsoft.com/dotnet/csharp/) [![Tests](https://img.shields.io/badge/tests-NUnit%20%2B%20bUnit-2E7D32)](BIBLE.md) [![License](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)](#license)
 
 ```text
                        you: "Should we rewrite the billing service in Rust?"
@@ -23,7 +23,7 @@ Blazor Server web app that seats Claude, ChatGPT, Gemini and DeepSeek at one tab
              [VOTE] Question: ...  Decision: ... (80% agreement)  Summary: ...
 ```
 
-ThinkTank runs locally with `dotnet run`; there is no hosted demo.
+ThinkTank runs locally through `run.ps1`; there is no hosted demo.
 
 ## Why
 
@@ -32,7 +32,8 @@ ThinkTank runs locally with `dotnet run`; there is no hosted demo.
 - Break a stalemate on demand: call a vote and get a decision, an agreement percentage and a summary injected back into the debate.
 - Steer without starting over: pause, type your own message into the room, and the round loop picks up again.
 - Run several debates side by side in tabs, and come back to every one of them after a restart.
-- Keys stay yours: bring your own key per provider, or reuse the shared MindAttic Vault keys, and nothing cloud-resolved is ever written to disk.
+- Keys stay in MindAttic Vault: ThinkTank reads each provider's active key from Vault's shared key lists, fails over to the next key when one is refused, and never stores a key in its own files.
+- Sign-in required: nothing that spends a key is reachable without a signed-in account, and per-account spend limits cap what a run can cost.
 
 ## Features
 
@@ -46,7 +47,7 @@ ThinkTank runs locally with `dotnet run`; there is no hosted demo.
 
 ### Personas and personalities
 
-- Each seat is a markdown personality template, editable on Settings, Personas, with an AI "Generate" button for custom seats.
+- Each seat is a markdown personality template, editable on the Personas page (`/personas`), with an AI "Generate" button for custom seats.
 - "Add persona from Legion library" dialog, searchable by name and personality text. A Legion persona's OCEAN, HEXACO, MBTI, Enneagram and DISC profile is rendered into a behavioural brief appended to the system prompt.
 - Self-reference prefixes such as a leading `[Claude]:` are stripped from replies.
 
@@ -65,26 +66,27 @@ ThinkTank runs locally with `dotnet run`; there is no hosted demo.
 
 ## Quick start
 
-Prerequisites: the .NET 10 SDK and at least one API key for Claude, OpenAI, Gemini or DeepSeek.
+Prerequisites: the .NET 10 SDK, the MindAttic workspace (`run.ps1` finds the shared `deploy-lib.ps1` in `MindAttic.Agency` beside this repo), at least one provider key in MindAttic Vault (add it in MindAttic.Vault.Desktop), and a reachable SQL database for sign-in and spend limits (see Configuration).
 
 ```powershell
-git clone https://github.com/mindattic/ThinkTank.git
 cd ThinkTank
-dotnet restore
-dotnet run --project ThinkTank.Blazor
+.\run.ps1                          # the menu: 1) Redeploy  2) Run Debug  3) Run Release
+.\run.ps1 -RunDebug                # build Debug and run it from bin (Debug is never deployed)
+.\run.ps1 -Redeploy -RunRelease    # build Release into R:\Apps\ThinkTank, then run that copy
 ```
 
-The app listens on `https://localhost:7100` and `http://localhost:5100` (from `ThinkTank.Blazor/Properties/launchSettings.json`).
+Both runs use the Development environment and listen on `https://localhost:7100` and `http://localhost:5100`. The deployed copy is flat, `<Release folder>\ThinkTank` (`R:\Apps\ThinkTank`), with `ThinkTank.Blazor.exe` as its entry point.
 
-1. Open Settings, Defaults, and paste a key for each provider you want under API keys, or leave them blank to use keys already in the shared MindAttic Vault file.
-2. Open Think Tank (`/thinktank`), enter a topic, pick at least two participants and click Start.
-3. Interject, call a vote, or open a new tab for a second debate.
+1. Sign in at `/login`. The first account is seeded from the Vault `Security` bootstrap token and is made to enrol two-factor and change its password at first sign-in.
+2. Add a key for each provider you want in MindAttic Vault, and tune ThinkTank's settings there (the Settings cog in the menu opens Vault at ThinkTank's tab).
+3. Open Conversations (`/thinktank`), enter a topic, pick at least two participants and click Start.
+4. Interject, call a vote, or open a new tab for a second debate.
 
 ## How it works
 
 ```text
                           Browser
-     Blazor Server components (Home / Chat / Settings / ...)
+     Blazor Server components (Home / Chat / Personas / ...)
                              |  SignalR (interactive server)
                              v
               ThinkTank.Blazor (ASP.NET Core host)
@@ -105,29 +107,31 @@ The app listens on `https://localhost:7100` and `http://localhost:5100` (from `T
      Claude        ChatGPT         Gemini       DeepSeek
 ```
 
-ThinkTank is an ASP.NET Core Blazor Server web app (.NET 10, SignalR, no WebAssembly, no native shell). The unit of work is a panel, not a one-to-one chat. Legion owns the provider catalog, HTTP transport, retries and voting; ThinkTank assembles prompts, history and personas. It is single-host and has no accounts: state is shared by every browser connected to the same server.
+ThinkTank is an ASP.NET Core Blazor Server web app (.NET 10, SignalR, no WebAssembly, no native shell). The unit of work is a panel, not a one-to-one chat. Legion owns the provider catalog, HTTP transport, retries and voting; ThinkTank assembles prompts, history and personas. It is a single-host local tool: chats, personas and appearance are shared by every browser signed in to the same server, and sign-in (MindAttic.Authentication) gates access.
 
 All services are registered as singletons in `ThinkTank.Blazor/Program.cs`, one DI graph across every Blazor circuit (`HOUSE-LAW-6`). There is no desktop or native shell; the Blazor Server app is the only host (`docs/BIBLE.md` §3).
 
 | Project | SDK and target | Role |
 | --- | --- | --- |
-| `ThinkTank.Core` | classlib, net10.0 | Services and models. References `MindAttic.Legion` 25.0.0 and `MindAttic.Vault` 4.0.0 from NuGet. No UI. |
+| `ThinkTank.Core` | classlib, net10.0 | Services and models. References `MindAttic.Legion` 28.0.0, `MindAttic.Vault` 7.0.0 and `MindAttic.Authentication` 7.0.0 from NuGet, plus EF Core for SQL Server. No UI. |
 | `ThinkTank.Shared` | Razor SDK, net10.0 | Razor component library plus `wwwroot` (CSS, 18 themes, `theme.js`, vendored Bootstrap CSS). |
-| `ThinkTank.Blazor` | Web SDK, net10.0 | ASP.NET Core host. `Program.cs` is the single composition root. |
+| `ThinkTank.Blazor` | Web SDK, net10.0 | ASP.NET Core host. `Program.cs` is the single composition root. References `MindAttic.Log` 4.0.0. |
 | `ThinkTank.UnitTests` | NUnit 4 and bUnit, net10.0 | Service, model, component, security and psychometric tests. |
 
-None of the four `.csproj` files carries a `<Version>`: ThinkTank is run with `dotnet run`, not packaged.
+None of the four `.csproj` files carries a `<Version>`: ThinkTank is run through `run.ps1`, not packaged.
 
 ### The host
 
-`ThinkTank.Blazor` holds only `Program.cs`, `Components/App.razor`, `Components/Routes.razor`, `Components/_Imports.razor` and `Properties/launchSettings.json`. `Program.cs`:
+`ThinkTank.Blazor` holds `Program.cs`, `Components/App.razor`, `Routes.razor`, `_Imports.razor`, the `Error` page, `Hosting/` (transport headers, the sign-in gate and sign-in pages, `ThinkTankLog`) and `Properties/launchSettings.json`. `Program.cs`:
 
-1. `AddMindAtticVaultFiles()` layers configuration: `appsettings.json`, then the Vault file `%APPDATA%\MindAttic\LLM\providers.json`, then environment variables (Azure App Service or Key Vault in production).
-2. `AddRazorComponents().AddInteractiveServerComponents()` selects Blazor Server render mode.
-3. `AddLegionClient()` registers MindAttic.Legion, which owns its own `IHttpClientFactory`.
-4. A singleton factory builds `SettingsService`, seeds `ProviderDefaults` from configuration (`claude` maps to auth type `anthropic`, `gemini` to `google`, anything else to `bearer`), then applies the Vault overlay with `OverlayFromConfiguration`.
-5. Registers `ThinkTankSettingsService`, `ChatLogService`, `AppearanceService`, `ChatConversationsService`, `HumanNameService`, `NameGeneratorService`, `PsychometricProfileService`, `ThinkTankService`, `AddLLMVoting` (allowed providers: `LlmProviderCatalog.DefaultIds`) and `VotingService`, all as singletons.
-6. Pipeline: exception handler, HSTS and HTTPS redirect outside Development, then `UseStaticFiles`, `UseAntiforgery`, and `MapRazorComponents<App>()` with interactive server render mode and the `ThinkTank.Shared` assembly added.
+1. `ThinkTankLog.Start` points Serilog at MindAttic.Log (the Vault-assigned `MindAttic.Log.db`), tagged with the entry point (`Web` or `SettingsManifest`); `ILogger<T>` is bridged in and startup failures are logged as Fatal.
+2. `--write-settings-manifest` seeds ThinkTank's Vault settings and writes the manifest MindAttic.Vault.Desktop renders, then exits.
+3. `AddMindAtticVaultFiles()` layers configuration (the `LLM`, `Security` and `Notifications` buckets) over `appsettings.json`, with environment variables on top.
+4. `AddRazorComponents().AddInteractiveServerComponents()` selects Blazor Server render mode; `AddLegionClient()` registers MindAttic.Legion.
+5. App settings are opened from Vault (`ThinkTankSettingsSource`, `ThinkTankSettings`), and `SettingsService` is built over them with Vault's key selector (`CreateKeySelector`).
+6. Registers `ChatLogService`, `AppearanceService`, `ChatConversationsService`, `HumanNameService`, `NameGeneratorService`, `PsychometricProfileService`, `ThinkTankService`, `AddLLMVoting` (allowed providers: `LlmProviderCatalog.DefaultIds`) and `VotingService`, all as singletons.
+7. Resolves the SQL connection string (`ThinkTankDatabase`), registers the sign-in database (schema `auth`), the usage database (schema `app`), `LlmSpendGuard` and the sign-in gate. It refuses to start (exit 78) if sign-in cannot be registered or the auth or usage schema cannot be read or migrated.
+8. Pipeline: transport headers, exception handler outside Development, the sign-in gate, `UseStaticFiles`, `UseAntiforgery`, `MapRazorComponents<App>()` with the `ThinkTank.Shared` assembly added, then the sign-in pages (`/login`, `/mfa`, `/account`, `/_ma-auth/*`, `/healthz`, `/healthz/db`).
 
 ### Services and models
 
@@ -147,7 +151,8 @@ None of the four `.csproj` files carries a `<Version>`: ThinkTank is run with `d
 | --- | --- |
 | `ThinkTankService` | Orchestration: builds per-participant history, applies the personality as system prompt, trims to `MaxContextTurns`, strips self-reference prefixes, emits redacted diagnostics. Every call goes through `LegionClient`. |
 | `VotingService` | Maps participants to Legion `VoterProfile`s and delegates to `LlmVotingService.VoteWithProfilesAsync`. |
-| `SettingsService` and `SettingsServiceVaultOverlay` | Persist `Settings.json`; `GetKeyForProvider` applies the fixed key precedence; `BuildAuthJson`; per-app BYOK keys through Vault's `AppScopedCredentialStore`. |
+| `SettingsService` and `ThinkTankSettings` | Persist personas and conversations to `Settings.json`; read app settings from Vault; `GetKeyForProvider` returns an explicit per-persona override or ThinkTank's active Vault key, and `ExecuteWithKeyAsync` fails over to the next key when one is refused. |
+| `LlmSpendGuard` | Charges every LLM call to the signed-in account, refuses it past the daily budget and records it in the `app.LlmUsage` table. |
 | `PsychometricProfileService` and `PsychometricNarrator` | Resolve a seat's Legion persona and render its psychometric profile as a behavioural brief. |
 | `AppearanceService` | Theme, control height, gutter and border radius, clamped, applied through JS interop and persisted. |
 | `ChatConversationsService` | Tab lifecycle: `NewId`, `CreateConversation`, `SetActive`, `CloseConversation`. |
@@ -160,19 +165,31 @@ None of the four `.csproj` files carries a `<Version>`: ThinkTank is run with `d
 
 | Page or component | Route | What it does |
 | --- | --- | --- |
-| `Home.razor` | `/` | Landing page with links to Think Tank and Settings. |
+| `Home.razor` | `/` | Landing page with links to Conversations and Personas. |
 | `Chat.razor` | `/thinktank` | The debate workspace (about 1,800 lines): setup panel, tabs, round loop, voting, status log. |
-| `Settings.razor` | `/settings` | Three tabs: Personas (edit templates: name, provider, model override, custom auth JSON), Defaults (global max tokens, max rounds, response length, Claude fallback, per-provider API keys), Appearance. |
-| `SettingsAppearance.razor` | embedded | Theme picker and sizing sliders. |
+| `Personas.razor` | `/personas` | Edit persona templates: name, provider, model override, personality markdown, optional per-persona key override. |
 | `NotFound.razor` | fallback | 404 page. |
 | `Shared/ConfirmationDialog.razor` | embedded | Reusable confirm and cancel dialog. |
-| `Layout/MainLayout.razor`, `Layout/NavMenu.razor` | layout | App shell and navigation. |
+| `Layout/MainLayout.razor`, `Layout/NavMenu.razor` | layout | App shell and navigation, with the Settings cog that opens MindAttic Vault at ThinkTank's tab and the Account link. |
+
+There is no in-app settings page: ThinkTank's settings (theme and sizing, conversation defaults, input and spend limits, sign-in, provider models) are edited only in MindAttic.Vault.Desktop.
 
 ## Configuration
 
-### Provider auth
+### Settings
 
-Each provider's auth is a JSON blob:
+App settings live in MindAttic Vault (`%APPDATA%\MindAttic\ThinkTank\settings.json`) and are edited in MindAttic.Vault.Desktop (the Settings cog opens it at ThinkTank's tab). Groups: Appearance (theme, control height 28-60 px, gutter 0-30 px, border radius 0-24 px), Conversation defaults (max tokens, max rounds, context turns, response length, Claude fallback), Input limits, Spend limits, Sign-in, Hosting and Providers (provider models). Values from before Vault were imported once from `Settings.json`.
+
+### Keys
+
+- Provider keys live only in MindAttic Vault's shared named lists. ThinkTank uses its assigned key for a provider, else the shared order, and skips keys Vault has flagged.
+- When a provider refuses a key (401, 403, quota, 429), ThinkTank flags it in Vault and retries with the next key. With none left the error names the provider and points at Vault, never a key value.
+- A persona's optional auth override JSON can carry its own key; that explicit key wins for that seat.
+- ThinkTank never writes a key to `Settings.json` or to any file of its own (`TT-LAW-2`).
+
+### Persona auth override
+
+A persona's optional override is a JSON blob:
 
 ```json
 { "type": "bearer", "apiKey": "sk-...", "model": "gpt-4o", "maxTokens": 2048 }
@@ -180,20 +197,17 @@ Each provider's auth is a JSON blob:
 
 `type` is `bearer` (OpenAI-compatible), `anthropic` or `google`.
 
-### Keys and precedence
+### Sign-in and database
 
-- Settings, Defaults, API keys stores a key used by ThinkTank only; it never changes what another MindAttic app resolves. Leave a field blank to fall back to the shared default.
-- The shared default comes from `%APPDATA%\MindAttic\LLM\providers.json` (through `AddMindAtticVaultFiles`) or from `MindAttic:Vault:LLM:<providerId>:apiKey` in environment variables or Azure App Service settings.
-- Cloud-resolved keys live in a runtime-only side map and are never written back to `Settings.json` (`TT-LAW-2`).
-- `GetKeyForProvider` resolves in a fixed order (`TT-LAW-3`): explicit per-call override, then the on-disk key in `Settings.json`, then the Vault or cloud runtime override.
+Sign-in is MindAttic.Authentication over ThinkTank's SQL database: schema `auth` for accounts, schema `app` for the `LlmUsage` table behind the spend limits. Both are migrated at startup. The connection string is `ConnectionStrings__ThinkTank` (environment) or `ConnectionStrings:ThinkTank`; `ThinkTank.Blazor/appsettings.Development.json` supplies one for `run.ps1`'s runs. That file still points at LocalDB; the database moves to the shared SQL server `mindattic-01` under TT-T172, and until then nothing new should point at a local instance. The first account is seeded from the Vault `Security` bootstrap token.
 
 ### Claude fallback
 
-Settings, Defaults, Claude fallback mode routes every participant through the Anthropic API when other providers are rate-limited or down. Each seat keeps its own personality prompt; only the Claude key is used.
+The Claude fallback mode setting (also a toggle on the chat page) routes every participant through the Anthropic API when other providers are rate-limited or down. Each seat keeps its own personality prompt; only the Claude key is used.
 
 ### Appearance
 
-Settings, Appearance: theme (18 options), control height (28-60 px), gutter (0-30 px), border radius (0-24 px). Values are clamped in `AppearanceService`.
+Theme (18 options), control height, gutter and border radius, clamped in `AppearanceService` and persisted through Vault settings.
 
 ## Voting
 
@@ -213,7 +227,7 @@ Persistence must fully rebuild a conversation after a restart (`TT-LAW-5`):
 
 ```text
 %LOCALAPPDATA%\MindAttic\ThinkTank\
-  Settings.json            All app settings (templates, conversations, appearance, defaults)
+  Settings.json            Content only: persona templates and conversations (app settings are in Vault)
   Personalities\           Personality markdown (seeded: ChatGPT.md, Claude.md, Gemini.md, DeepSeek.md)
   Conversations\
     {chatId}\
@@ -221,7 +235,7 @@ Persistence must fully rebuild a conversation after a restart (`TT-LAW-5`):
       {modelId}.md         Per-participant perspective file
 ```
 
-A legacy `chat.json` array file is migrated to `chat.jsonl` on first read or append.
+A legacy `chat.json` array file is migrated to `chat.jsonl` on first read or append. Accounts and LLM usage rows live in the SQL database, not in these files. Logs go to MindAttic.Log (`MindAttic.Log.db`; browse it with MindAttic.Log.Reader).
 
 ## Testing
 
@@ -235,24 +249,26 @@ never run on commit; they run when the owner asks for them.
 dotnet test ThinkTank.UnitTests/ThinkTank.UnitTests.csproj
 ```
 
-Last recorded run (docs/BIBLE.md, 2026-10-03): 296 passed, 0 failed, 0 skipped in about 1 second. The 21 test files:
+Tests run only when the owner asks for them (`/test`). The test files:
 
 | Area | Files |
 | --- | --- |
-| Services | `AppearanceServiceTests`, `ChatConversationsServiceTests`, `ChatLogServiceTests`, `HumanNameServiceTests`, `NameGeneratorServiceTests`, `SettingsServiceTests`, `SettingsServiceVaultOverlayTests`, `ThinkTankServiceTests`, `VotingServiceTests` |
+| Services | `AppearanceServiceTests`, `ChatConversationsServiceTests`, `ChatLogServiceTests`, `HumanNameServiceTests`, `NameGeneratorServiceTests`, `SettingsServiceTests`, `ThinkTankServiceTests`, `VotingServiceTests`, `RunCancellationTests`, `SpendGuardTests` |
+| Hosting and sign-in | `HostingTests`, `SignInTests` |
+| Vault settings | `Lamp/ThinkTankLampTests`, `Lamp/ThinkTankSettingTests`, `Lamp/ThinkTankLimitSettingTests`, `Lamp/ThinkTankSpendSettingTests`, `TestLamp` |
 | Models and parsing | `ModelTests`, `ProviderAuthConfigParsingTests`, `VoteMarkerTests` |
 | Persistence | `ChatStorageTests` |
 | Psychometrics | `PsychometricsTests` |
-| bUnit components | `ConfirmationDialogComponentTests`, `HomePageComponentTests`, `NavMenuComponentTests`, `NotFoundPageComponentTests`, `SettingsAppearanceComponentTests` |
+| bUnit components | `ConfirmationDialogComponentTests`, `HomePageComponentTests`, `NavMenuComponentTests`, `NotFoundPageComponentTests` |
 | Security | `Security/NoSecretsCommittedTests`: scans every git-tracked file for real-looking provider keys (`TT-LAW-6`) |
 | Setup | `TestAssemblySetup` |
 
 ### End-to-end tests
 
-Cypress specs live in `cypress/e2e/` and need the app running on port 5100:
+Cypress specs live in `cypress/e2e/` and need the app running on port 5100 and a signed-in account:
 
 ```powershell
-dotnet run --project ThinkTank.Blazor --urls http://localhost:5100
+.\run.ps1 -RunDebug      # in one console
 npm install
 npx cypress run
 ```
@@ -262,7 +278,7 @@ Use `npx cypress open` for the interactive runner, or `npm run e2e:nav` for navi
 | Spec | Coverage |
 | --- | --- |
 | `navigation.cy.js` | Routing between pages. |
-| `settings.cy.js` | Settings tabs and behaviour. |
+| `personas.cy.js` | The Personas page. |
 | `chat.cy.js` | Tab strip, new-tab creation, right-click rename and close. Does not trigger live LLM calls. |
 | `vote-dialog.cy.js` | Participant pills and Start button, pill toggling, opening Call Vote, the three vote types, the Direction options field, Cancel. Does not submit a vote. |
 
@@ -276,19 +292,19 @@ ThinkTank/
   ThinkTank.Core/           Services + models class library (no UI)
   ThinkTank.Shared/         Razor class library: pages, components, wwwroot
   ThinkTank.Blazor/         ASP.NET Core host, Program.cs composition root
-  ThinkTank.UnitTests/      NUnit 4 + bUnit, 21 test files
+  ThinkTank.UnitTests/      NUnit 4 + bUnit
   cypress/e2e/              Cypress specs
   cypress.config.js
   docs/                     Codex canon: BIBLE, USER_STORIES, pending decisions, digest, rfc
   package.json              Cypress scripts
   tools/codex.ps1           Docs digest and doctor
-  tools/build-readme.ps1    Renders README.md to README.htm with the shared codex-standard engine
+  run.ps1, run.bat          The shared run menu (redeploy, run Debug, run Release)
 ```
 
 ## Limitations
 
 - Only the four default Legion providers (Claude, ChatGPT, Gemini, DeepSeek) are exposed as seats. Legion's catalog knows more, but ThinkTank does not surface them.
-- Single host, no accounts: every connected browser shares one state.
+- Single host: every signed-in browser shares one state (chats, personas, appearance); there is no per-user data and no public hosting.
 - Automatic voting after N stalled rounds is design-only (RFC 0001).
 
 ## Documentation
@@ -305,7 +321,6 @@ ThinkTank follows the MindAttic Codex standard: each fact lives in one layer, li
 ```powershell
 powershell -File tools/codex.ps1 digest    # regenerate docs/BIBLE.digest.md
 powershell -File tools/codex.ps1 doctor    # validate IDs, links, cited tests and paths, digest freshness
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-readme.ps1    # README.md to README.htm
 ```
 
 ## License

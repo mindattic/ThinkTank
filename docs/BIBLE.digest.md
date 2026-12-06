@@ -13,12 +13,14 @@ MindAttic.Legion, no vendor lock-in.
 - **NOT a single-model chat client.** The unit of work is a *panel*, not a 1:1 conversation.
 - **NOT a provider SDK or HTTP client.** All transport (URLs, auth headers, retry, timeout) lives
   in MindAttic.Legion's `LlmProviderCatalog`; Think Tank assembles prompts + history only.
-- **NOT a credential store.** Cloud-resolved keys live in a runtime-only side map and are never
-  written back to `Settings.json` or the shared `%APPDATA%\MindAttic\LLM\providers.json`.
-- **NOT a multi-user/auth product (yet).** It is single-host shared global state; there are no
-  accounts. MindAttic.Authentication ([HOUSE-LAW-7]) is not adopted.
-- **NOT a desktop/native app.** There is no MAUI shell, installer, or native binary; the only host
-  is the Blazor Server web app (`ThinkTank.Blazor`), so it runs locally, on a LAN, or on Azure.
+- **NOT a credential store.** Keys live in MindAttic Vault; ThinkTank never writes one to
+  `Settings.json` or to any file of its own.
+- **NOT a multi-tenant product.** It is a single-host local tool with shared global state (chats,
+  personas, appearance); sign-in (MindAttic.Authentication, [HOUSE-LAW-7]) only decides who may use
+  it, and there is no per-user data, user admin or invites.
+- **NOT hosted.** Azure hosting was retired on 2026-11-26 and public hosting is on the spec's
+  never list. There is no MAUI shell, installer, or native binary; the only host is the Blazor
+  Server web app (`ThinkTank.Blazor`), run from the Release folder on the owner's machine.
 - **NOT an adversarial "arena".** The framing is a roundtable of advisors converging on a decision;
   the product is always called "Think Tank".
 
@@ -33,16 +35,17 @@ No code path in Think Tank holds a provider HTTP endpoint, SDK, or auth header. 
 through `MindAttic.Legion.LegionClient`; the provider catalog, retry, and transport are Legion's.
 This is the project-level realization of `[HOUSE-LAW-4]`. *(Guarded by `CallProvider_UnknownProvider_ThrowsArgumentException`, `GenerateFirstName_RoutesThroughLegion_NotDirectly`.)*
 
-### {#TT-LAW-2} TT-LAW-2 — Cloud keys are runtime-only and never persisted
-A resolved Vault/cloud `apiKey` lives in the runtime side map `RuntimeApiKeyOverrides` and is
-**never** written to `Settings.json` or the shared `%APPDATA%\MindAttic\LLM\providers.json`. The
-disk projection may be entirely empty in a cloud deployment. Realizes `[HOUSE-LAW-3]`.
-*(Guarded by `Save_AfterOverlay_DoesNotPersistRuntimeKey`, `Construction_DoesNotWriteCredentialsToSharedStore`, `SetAuthJson_StripsApiKey_PreservesModelAndMaxTokens`.)*
+### {#TT-LAW-2} TT-LAW-2 — Keys live in Vault and are never persisted by ThinkTank
+Provider keys are MindAttic Vault's shared named lists. ThinkTank resolves a key at call time and
+**never** writes one to `Settings.json`, the shared `%APPDATA%\MindAttic\LLM\providers.json` or any
+other file of its own (there is no on-disk key tier and no runtime key map). Realizes `[HOUSE-LAW-3]`.
+*(Guarded by `Construction_DoesNotWriteCredentialsToSharedStore`.)*
 
 ### {#TT-LAW-3} TT-LAW-3 — Credential resolution has a fixed precedence
-`GetKeyForProvider` resolves in order: (1) explicit per-call override (e.g. participant
-`AuthOverrideJson`), (2) non-empty on-disk `apiKey` in `Settings.json`, (3) the Vault/cloud
-runtime override. A higher tier always wins. *(Guarded by `GetKeyForProvider_ExplicitOverride_WinsOverEverything` and the `GetKeyForProvider_*` family.)*
+`GetKeyForProvider` returns (1) the explicit per-call override (e.g. a participant's
+`AuthOverrideJson` key) when there is one, else (2) ThinkTank's active key for the provider from
+Vault (its assigned key, or the shared order, skipping keys Vault has flagged failed). The override
+always wins. *(Guarded by `GetKeyForProvider_WithOverride_ReturnsOverride`, `GetKeyForProvider_NullOverride_ReturnsVaultOverride`, `GetKeyForProvider_SkipsAKeyVaultFlaggedAsFailed`.)*
 
 ### {#TT-LAW-4} TT-LAW-4 — A vote is a synthetic shared turn, not a side channel
 A vote result is injected back into the conversation as one `SharedTurn`
@@ -53,15 +56,14 @@ which is stripped from the visible response. *(Guarded by the `VoteMarkerTests` 
 
 ### {#TT-LAW-5} TT-LAW-5 — Persistence must fully reconstruct a conversation
 Everything needed to recreate a conversation after restart is persisted: tabs/participants in
-`Settings.json`, the append-only turn log in `Conversations/<chatId>/chat.jsonl` (a `chat.json`
+`Settings.json` (content only; app settings are in Vault), the append-only turn log in `Conversations/<chatId>/chat.jsonl` (a `chat.json`
 array file is converted to `chat.jsonl` on first read or append), and per-participant perspective
 markdown. Loading degrades gracefully on missing files/fields. *(Guarded by the
 `LoadTurnsAsync_*` and `ChatStorage` families.)*
 
 ### {#TT-LAW-6} TT-LAW-6 — Diagnostics and committed files are secret-free
 API responses surfaced in the Diagnostics panel are redacted, and no real-looking provider key is
-ever committed to the repo. Provider auth lives in `Settings.json` under `%LOCALAPPDATA%` (outside
-the repo). *(Enforced by `ProviderAuthConfigs_ShouldNotContainRealLookingKeys_InRepoFiles` in
+ever committed to the repo. Provider keys live in MindAttic Vault (outside the repo). *(Enforced by `ProviderAuthConfigs_ShouldNotContainRealLookingKeys_InRepoFiles` in
 `ThinkTank.UnitTests/Security/NoSecretsCommittedTests.cs`, which scans every git-tracked file for
 full-shape Anthropic, OpenAI, Google, GitHub, AWS and Slack keys and private-key blocks;
 `KeyPatterns_DetectRealShapes_AndIgnoreOrdinaryText` proves the patterns fire.)*
@@ -79,8 +81,8 @@ full-shape Anthropic, OpenAI, Google, GitHub, AWS and Slack keys and private-key
 - **Vote** — a poll of every participant via Legion's `LlmVotingService`; types: consensus,
   free-form, direction. Self-triggered by `[REQUEST_VOTE: question]`.
 - **Legion** — `MindAttic.Legion`, the provider-agnostic LLM dispatch + voting + persona library.
-- **Vault** — `MindAttic.Vault`, cloud-native credential resolution from `IConfiguration`.
-- **Vault overlay** — the runtime-only credential side map; never persisted ([TT-LAW-2](#TT-LAW-2)).
+- **Vault** — `MindAttic.Vault`, the shared credential lists and app settings store; keys are never
+  persisted by ThinkTank ([TT-LAW-2](#TT-LAW-2)).
 
 ## Status index
 - done: 22  |  partial: 4  |  planned: 0
