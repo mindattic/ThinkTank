@@ -40,7 +40,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 # The override block: every key is optional; delete what you don't need. See deploy-lib.ps1's header for each key.
-# ThinkTank runs locally only (LocalDB ThinkTank, from appsettings.Development.json), so both runs are Development; the
+# ThinkTank runs locally only (database ThinkTank on mindattic-01, from the Vault Databases entry), so both runs are Development; the
 # Azure web-app deploy was retired with Azure (MAT-T297).
 $Override = @{
     Exe         = 'ThinkTank.Blazor.exe'

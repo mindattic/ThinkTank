@@ -96,10 +96,22 @@ catch (ThinkTankHostingException ex)
 }
 builder.Services.AddSingleton(hosting);
 
-// TT-T46: sign-in. MindAttic.Authentication over ThinkTank's Azure SQL database (schema auth). Required in both
+// TT-T46: sign-in. MindAttic.Authentication over ThinkTank's SQL database on mindattic-01 (schema auth). Required in both
 // modes: nothing that spends an API key is reachable without a signed-in, allowed account. A hosted ThinkTank
-// must be told its database (ConnectionStrings__ThinkTank); on this PC the MindAttic SQL service principal is used.
-var connectionString = ThinkTankDatabase.Resolve(builder.Configuration, hosted: hosting.IsPublic);
+// must be told its database (ConnectionStrings__ThinkTank); otherwise the Vault Databases entry ThinkTank on
+// mindattic-01 is used (TT-T172), and a missing entry stops the start with one line naming it.
+string? connectionString;
+try
+{
+    connectionString = ThinkTankDatabase.Resolve(builder.Configuration, hosted: hosting.IsPublic);
+}
+catch (InvalidOperationException ex)
+{
+    Console.Error.WriteLine("[thinktank] " + ex.Message);
+    startupLog.Fatal("No database: {Reason}", ex.Message);
+    Environment.Exit(78);
+    return;
+}
 if (connectionString is null)
 {
     Console.Error.WriteLine("[thinktank] Hosted mode: no database is configured (ConnectionStrings:ThinkTank, env ConnectionStrings__ThinkTank). Not starting.");

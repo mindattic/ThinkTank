@@ -109,7 +109,7 @@ public class SignInTests
     public void Hosted_WithoutAConfiguredDatabase_GetsNone()
     {
         var empty = new ConfigurationBuilder().Build();
-        Assert.That(ThinkTankDatabase.Resolve(empty, hosted: true, appDataRoot: Path.GetTempPath(), env: _ => null), Is.Null);
+        Assert.That(ThinkTankDatabase.Resolve(empty, hosted: true, env: _ => null, vault: _ => "Server=vault"), Is.Null);
     }
 
     [Test]
@@ -125,29 +125,25 @@ public class SignInTests
     }
 
     [Test]
-    public void Local_UsesTheServicePrincipalFile_ThenTheDevelopersOwnSignIn()
+    public void Local_UsesTheVaultDatabasesEntry()
     {
-        var root = Path.Combine(Path.GetTempPath(), "tt-db-" + Guid.NewGuid().ToString("N"));
-        try
-        {
-            var empty = new ConfigurationBuilder().Build();
-            Assert.That(ThinkTankDatabase.Resolve(empty, hosted: false, appDataRoot: root, env: _ => null),
-                Is.EqualTo(ThinkTankDatabase.DeveloperConnectionString));
+        var empty = new ConfigurationBuilder().Build();
+        string? asked = null;
+        var cs = ThinkTankDatabase.Resolve(empty, hosted: false, env: _ => null,
+            vault: entry => { asked = entry; return "Server=tcp:100.78.183.37,1433;Database=ThinkTank;User ID=app_thinktank;Password=x;"; })!;
+        Assert.That(asked, Is.EqualTo("ThinkTank"));
+        var parsed = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(cs);
+        Assert.That(parsed.InitialCatalog, Is.EqualTo("ThinkTank"));
+        Assert.That(parsed.MultipleActiveResultSets, Is.True);
+    }
 
-            var dir = Directory.CreateDirectory(Path.Combine(root, "MindAttic", "Database"));
-            File.WriteAllText(Path.Combine(dir.FullName, "providers.json"),
-                new JsonObject { ["AzureSql"] = new JsonObject { ["ClientId"] = "client-id", ["ClientSecret"] = "not-a-real-secret" } }.ToJsonString());
-            var sp = ThinkTankDatabase.Resolve(empty, hosted: false, appDataRoot: root, env: _ => null)!;
-            // SqlClient writes the method as "Active Directory Service Principal" or "ActiveDirectoryServicePrincipal"
-            // depending on its version, so read it back through the builder rather than matching text.
-            var parsed = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(sp);
-            Assert.That(parsed.Authentication, Is.EqualTo(Microsoft.Data.SqlClient.SqlAuthenticationMethod.ActiveDirectoryServicePrincipal));
-            Assert.That(parsed.UserID, Is.EqualTo("client-id"));
-            Assert.That(parsed.InitialCatalog, Is.EqualTo("ThinkTank"));
-        }
-        finally
-        {
-            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
-        }
+    [Test]
+    public void Local_WithoutTheVaultEntry_FailsNamingIt()
+    {
+        var empty = new ConfigurationBuilder().Build();
+        var ex = Assert.Throws<InvalidOperationException>(() =>
+            ThinkTankDatabase.Resolve(empty, hosted: false, env: _ => null, vault: _ => null));
+        Assert.That(ex!.Message, Does.Contain("'ThinkTank'"));
+        Assert.That(ex.Message, Does.Not.Contain(Environment.NewLine));
     }
 }

@@ -199,7 +199,7 @@ A persona's optional override is a JSON blob:
 
 ### Sign-in and database
 
-Sign-in is MindAttic.Authentication over ThinkTank's SQL database: schema `auth` for accounts, schema `app` for the `LlmUsage` table behind the spend limits. Both are migrated at startup. The connection string is `ConnectionStrings__ThinkTank` (environment) or `ConnectionStrings:ThinkTank`; `ThinkTank.Blazor/appsettings.Development.json` supplies one for `run.ps1`'s runs. That file still points at LocalDB; the database moves to the shared SQL server `mindattic-01` under TT-T172, and until then nothing new should point at a local instance. The first account is seeded from the Vault `Security` bootstrap token.
+Sign-in is MindAttic.Authentication over ThinkTank's SQL database: schema `auth` for accounts, schema `app` for the `LlmUsage` table behind the spend limits. Both are migrated at startup. The database is `ThinkTank` on the shared SQL server `mindattic-01`, from the MindAttic Vault Databases entry `ThinkTank` (`%APPDATA%\MindAttic\Databases\providers.json`, login `app_thinktank`, TT-T172); a missing entry stops the start (exit 78) with one line naming it. `ConnectionStrings__ThinkTank` (environment) or `ConnectionStrings:ThinkTank` still wins when set, and a hosted run must use one. There is no LocalDB or Azure SQL fallback. The first account is seeded from the Vault `Security` bootstrap token.
 
 ### Claude fallback
 

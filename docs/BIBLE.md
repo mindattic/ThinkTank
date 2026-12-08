@@ -186,8 +186,9 @@ to `R:\Apps\ThinkTank` and runs either build against the Development environment
 **Tests:** run only when the owner asks (`/test`); the last full count recorded here (296 passed on
 2026-10-03) predates sign-in, spend limits and Vault settings, so it is no longer quoted as current.
 The per-story evidence behind every ✅ is in [USER_STORIES.md](USER_STORIES.md).
-**Database:** sign-in and the usage table need a SQL database (`ConnectionStrings:ThinkTank`); the
-Development file still names LocalDB and the database moves to `mindattic-01` under TT-T172.
+**Database:** sign-in and the usage table live in the `ThinkTank` database on the shared SQL server
+`mindattic-01`, reached through the Vault Databases entry `ThinkTank` (login `app_thinktank`, TT-T172);
+there is no LocalDB or Azure SQL fallback.
 
 Proven working (test-backed): multi-provider dispatch routing through Legion; provider-prefix
 sanitization; history trimming; Vault key resolution + failover; `ChatParticipant`→

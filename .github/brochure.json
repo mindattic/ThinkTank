@@ -37,7 +37,7 @@
   ],
   "quickstart": {
     "title": "Run it locally",
-    "text": "You need the .NET 10 SDK, local SQL Server (LocalDB works for Development) and at least one API key for Claude, OpenAI, Gemini or DeepSeek, set in ThinkTank's MindAttic.Vault settings.",
+    "text": "You need the .NET 10 SDK, the MindAttic Vault Databases entry ThinkTank (SQL Server on mindattic-01) and at least one API key for Claude, OpenAI, Gemini or DeepSeek, set in ThinkTank's MindAttic.Vault settings.",
     "lang": "powershell",
     "code": "git clone https://github.com/mindattic/ThinkTank.git\ncd ThinkTank\ndotnet restore\ndotnet run --project ThinkTank.Blazor\n# then open https://localhost:7100/thinktank"
   },
