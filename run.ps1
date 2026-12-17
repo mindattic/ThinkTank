@@ -46,6 +46,7 @@ $Override = @{
     Exe         = 'ThinkTank.Blazor.exe'
     DebugArgs   = @('--environment', 'Development', '--urls', 'https://localhost:7100;http://localhost:5100')
     ReleaseArgs = @('--environment', 'Development', '--urls', 'https://localhost:7100;http://localhost:5100')
+    OpenUrl     = 'https://localhost:7100'               # the Release launcher (start.bat) opens this once the port answers (MAT-T705)
     Plan        = @{ Kind = 'dotnet'; Projects = @("$PSScriptRoot\ThinkTank.Blazor\ThinkTank.Blazor.csproj") }
 }
 function Find-DeployLib {
