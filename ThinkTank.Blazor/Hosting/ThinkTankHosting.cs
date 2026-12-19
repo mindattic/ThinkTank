@@ -57,11 +57,26 @@ public sealed class ThinkTankHosting
     /// <summary>The account created from the bootstrap token when the auth tables hold no user.</summary>
     public string FirstAccountName => AllowedUsers.Count > 0 ? AllowedUsers[0] : "admin";
 
+    /// <summary>The Development-only tour account (TT-T189), or null. Never set when public.</summary>
+    public string? TourUserName { get; private set; }
+
+    public bool IsTourUser(string? userName) =>
+        TourUserName is not null && !string.IsNullOrWhiteSpace(userName)
+        && string.Equals(TourUserName, userName.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Lets the tour account in without being on the allowed list or passing two-factor. Local only.</summary>
+    public void AllowTourUser(string userName)
+    {
+        if (IsPublic) throw new InvalidOperationException("A public ThinkTank never admits the tour account.");
+        TourUserName = userName.Trim();
+    }
+
     public bool IsUserAllowed(string? userName) =>
         !string.IsNullOrWhiteSpace(userName)
-        && (AllowedUsers.Count == 0
-            ? !IsPublic
-            : AllowedUsers.Any(u => string.Equals(u, userName.Trim(), StringComparison.OrdinalIgnoreCase)));
+        && (IsTourUser(userName)
+            || (AllowedUsers.Count == 0
+                ? !IsPublic
+                : AllowedUsers.Any(u => string.Equals(u, userName.Trim(), StringComparison.OrdinalIgnoreCase))));
 
     /// <summary>
     /// Reads the mode. Local validates nothing it does not use. Public validates every key and throws

@@ -67,7 +67,7 @@ public static class SignInGate
         if (IsAnonymousAllowed(method, path)) return GateDecision.Allow;
         if (user?.Identity?.IsAuthenticated != true) return GateDecision.Challenge;
         if (!hosting.IsUserAllowed(user.Identity.Name)) return GateDecision.Forbidden;
-        if (hosting.RequireMfa && !user.HasClaim(MaClaims.Amr, "mfa") && !IsAuthSurface(path)) return GateDecision.EnrollMfa;
+        if (hosting.RequireMfa && !hosting.IsTourUser(user.Identity.Name) && !user.HasClaim(MaClaims.Amr, "mfa") && !IsAuthSurface(path)) return GateDecision.EnrollMfa;
         return GateDecision.Allow;
     }
 

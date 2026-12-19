@@ -95,6 +95,9 @@ catch (ThinkTankHostingException ex)
     return;
 }
 builder.Services.AddSingleton(hosting);
+// TT-T189: Development only, never public: the Auto.GamePlay TourGroup's account from its logins.json.
+var tourAccount = builder.Environment.IsDevelopment() && !hosting.IsPublic ? TourAccount.Read(Console.WriteLine) : null;
+if (tourAccount is { } tour) hosting.AllowTourUser(tour.UserName);
 
 // TT-T46: sign-in. MindAttic.Authentication over ThinkTank's SQL database on mindattic-01 (schema auth). Required in both
 // modes: nothing that spends an API key is reachable without a signed-in, allowed account. A hosted ThinkTank
@@ -161,6 +164,16 @@ catch (ThinkTankHostingException ex)
     startupLog.Fatal(ex, "Sign-in is not ready; not starting");
     Environment.Exit(78);
     return;
+}
+
+if (tourAccount is { } tourLogin)
+{
+    try { await TourAccount.EnsureAsync(app.Services, tourLogin.UserName, tourLogin.Password, Console.WriteLine); }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine($"[thinktank] The tour account could not be prepared: {ex.GetBaseException().Message}");
+        startupLog.Warning(ex, "Tour account could not be prepared");
+    }
 }
 
 // TT-T47: the usage table must be current, or no LLM call could be counted (and none would be made).
