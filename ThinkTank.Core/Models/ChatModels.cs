@@ -103,6 +103,9 @@ public class ChatConversation
     /// </summary>
     public string? ResponseLength { get; set; }
 
+    /// <summary>User name of the account that opened this conversation, or <c>null</c> when unknown.</summary>
+    public string? CreatedBy { get; set; }
+
     /// <summary>Ordered list of all messages (both successful responses and errors) in this conversation.</summary>
     public List<PersistedMessage> Messages { get; } = new();
 

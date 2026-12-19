@@ -32,6 +32,9 @@ public sealed record PersistedConversation(
 
     /// <summary>Per-conversation response-length preset override, or <c>null</c> to use global default.</summary>
     public string? ResponseLength { get; init; }
+
+    /// <summary>User name of the account that opened the conversation, or <c>null</c> for conversations saved before it was recorded.</summary>
+    public string? CreatedBy { get; init; }
 }
 
 /// <summary>

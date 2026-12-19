@@ -43,6 +43,7 @@ public class ChatConversationsService
                 convo.MaxTokens = c.MaxTokens;
                 convo.MaxRounds = c.MaxRounds;
                 convo.ResponseLength = c.ResponseLength;
+                convo.CreatedBy = c.CreatedBy;
 
                 if (c.Messages is not null)
                     convo.Messages.AddRange(c.Messages);
@@ -93,11 +94,12 @@ public class ChatConversationsService
     /// sets it as active, and persists the updated state.
     /// </summary>
     /// <param name="title">Display title for the new conversation tab.</param>
+    /// <param name="createdBy">User name of the account opening it, or <c>null</c> when unknown.</param>
     /// <returns>The newly created conversation instance.</returns>
-    public ChatConversation CreateConversation(string title)
+    public ChatConversation CreateConversation(string title, string? createdBy = null)
     {
         var chatId = NewId();
-        var convo = new ChatConversation(chatId, title);
+        var convo = new ChatConversation(chatId, title) { CreatedBy = createdBy };
         Conversations.Add(convo);
         ActiveConversation = convo;
         Persist();
@@ -124,6 +126,21 @@ public class ChatConversationsService
         CoreLog.Info(LogCategory, "Conversation {ChatId} closed ({Messages} messages, {Participants} participants)",
             chatId, convo.Messages.Count, convo.Participants.Count);
         Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// Closes every conversation opened by <paramref name="userName"/> (case-insensitive). Conversations with no
+    /// recorded owner are never closed.
+    /// </summary>
+    /// <returns>The number of conversations closed.</returns>
+    public int CloseCreatedBy(string userName)
+    {
+        var owned = Conversations
+            .Where(c => c.CreatedBy is not null && string.Equals(c.CreatedBy, userName, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        foreach (var convo in owned)
+            CloseConversation(convo.ChatId);
+        return owned.Count;
     }
 
     /// <summary>
@@ -165,7 +182,8 @@ public class ChatConversationsService
             Diagnostics = c.Diagnostics.Count == 0 ? null : new List<PersistedStatusEvent>(c.Diagnostics),
             MaxTokens = c.MaxTokens,
             MaxRounds = c.MaxRounds,
-            ResponseLength = c.ResponseLength
+            ResponseLength = c.ResponseLength,
+            CreatedBy = c.CreatedBy
         }));
     }
 }

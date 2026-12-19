@@ -578,7 +578,7 @@
         RestoreFromConversationState();
         _ = ObserveFault(RestoreAllAsync(), "RestoreAllAsync");
         if (Conversations.Conversations.Count == 0)
-            NewTab();
+            _ = ObserveFault(NewTab(), "NewTab");
     }
 
     /// <summary>
@@ -847,9 +847,10 @@
         return state;
     }
 
-    private void NewTab()
+    private async Task NewTab()
     {
-        var convo = Conversations.CreateConversation($"Chat {Conversations.Conversations.Count + 1}");
+        var createdBy = await UserNameAsync();
+        var convo = Conversations.CreateConversation($"Chat {Conversations.Conversations.Count + 1}", createdBy);
         // No default participants; user selects 2+ personalities per conversation.
     }
 

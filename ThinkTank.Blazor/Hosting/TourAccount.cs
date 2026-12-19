@@ -4,6 +4,7 @@ using MindAttic.Authentication.Crypto;
 using MindAttic.Authentication.Entities;
 using MindAttic.Authentication.Services;
 using ThinkTank.Core.Data;
+using ThinkTank.Core.Services;
 
 namespace ThinkTank.Blazor.Hosting;
 
@@ -43,7 +44,10 @@ public static class TourAccount
         }
     }
 
-    /// <summary>Creates the account when missing; otherwise makes its password match, reactivates it and clears its lockout.</summary>
+    /// <summary>
+    /// Creates the account when missing; otherwise makes its password match, reactivates it and clears its lockout.
+    /// Then closes the conversations the account opened on earlier tours (TT-T191).
+    /// </summary>
     public static async Task EnsureAsync(IServiceProvider services, string userName, string password, Action<string> log, CancellationToken ct = default)
     {
         await using var scope = services.CreateAsyncScope();
@@ -73,5 +77,9 @@ public static class TourAccount
             }
         }
         await sp.GetRequiredService<IAccountLockoutService>().ResetAsync(ThrottleScope.Account, userName, ct);
+
+        var closed = sp.GetRequiredService<ChatConversationsService>().CloseCreatedBy(userName);
+        if (closed > 0)
+            log($"[thinktank] Closed {closed} conversation(s) left by the tour account.");
     }
 }
