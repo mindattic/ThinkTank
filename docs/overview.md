@@ -70,7 +70,7 @@ Prerequisites: the .NET 10 SDK, the MindAttic workspace (`run.ps1` finds the sha
 
 ```powershell
 cd ThinkTank
-.\run.ps1                          # the menu: 1) Redeploy  2) Run Debug  3) Run Release
+.\run.ps1                          # the menu: [1] Run  [2] Redeploy  [3] Exit
 .\run.ps1 -RunDebug                # build Debug and run it from bin (Debug is never deployed)
 .\run.ps1 -Redeploy -RunRelease    # build Release into R:\Apps\ThinkTank, then run that copy
 ```
@@ -298,7 +298,7 @@ ThinkTank/
   docs/                     Codex canon: BIBLE, USER_STORIES, pending decisions, digest, rfc
   package.json              Cypress scripts
   tools/codex.ps1           Docs digest and doctor
-  run.ps1, run.bat          The shared run menu (redeploy, run Debug, run Release)
+  run.ps1, run.bat          The shared run menu (run, redeploy)
 ```
 
 ## Limitations
